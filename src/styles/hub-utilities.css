@@ -1,0 +1,211 @@
+/**
+ * Hub Typography Scale — Enforces 6-token type scale across all hubs.
+ *
+ * Usage:
+ *   <h1 className="hub-title">Hero Title</h1>
+ *   <p className="hub-subtitle">Hero subtitle</p>
+ *   <h2 className="section-title">Section heading</h2>
+ *   <h3 className="card-title">Card heading</h3>
+ *   <p className="body-text">Body copy</p>
+ *   <span className="caption-text">Labels, captions, metadata</span>
+ *
+ * All values use CSS custom properties so they respect the One Mind
+ * design system and can be overridden per-theme.
+ */
+
+/* ── Hub Typography Scale ── */
+.hub-title {
+  font-size: clamp(1.5rem, 4vw, 2rem); /* 24–32px responsive */
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--color-ink);
+  letter-spacing: -0.02em;
+}
+
+.hub-subtitle {
+  font-size: clamp(0.8125rem, 1.5vw, 0.9375rem); /* 13–15px responsive */
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+  max-width: 36rem;
+}
+
+.section-title {
+  font-size: var(--text-sm, 12px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-ink-faint);
+}
+
+.card-title {
+  font-size: var(--text-base, 14px);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+
+.body-text {
+  font-size: var(--text-sm, 12px);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--color-ink-muted);
+}
+
+.caption-text {
+  font-size: var(--text-xs, 10px);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ── Tab Micro-Interactions ── */
+
+/* Scroll-shadow on overflowing tab bar */
+.tab-scroll-container {
+  position: relative;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  mask-image: linear-gradient(
+    to right,
+    black 0%,
+    black 96%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    black 0%,
+    black 96%,
+    transparent 100%
+  );
+}
+.tab-scroll-container::-webkit-scrollbar {
+  display: none;
+}
+
+/* Tab button base */
+.tab-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-md, 8px);
+  font-size: var(--text-sm, 12px);
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-ink-muted);
+}
+
+.tab-btn:hover {
+  background: var(--color-card);
+  border-color: var(--color-surface-border);
+  color: var(--color-ink);
+  transform: scale(1.01);
+}
+
+.tab-btn:active {
+  transform: scale(0.98);
+}
+
+.tab-btn-active {
+  background: var(--tab-active-bg, color-mix(in srgb, var(--color-learn) 8%, transparent));
+  border-color: var(--tab-active-border, color-mix(in srgb, var(--color-learn) 20%, transparent));
+  color: var(--tab-active-color, var(--color-learn));
+}
+
+/* Animated active indicator (sliding pill) */
+.tab-indicator {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: var(--radius-full, 999px);
+  background: currentColor;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.2s ease;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ── Hub Layout Utilities ── */
+.hub-content-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5, 20px);
+}
+@media (min-width: 1024px) {
+  .hub-content-grid {
+    flex-direction: row;
+    gap: var(--space-6, 24px);
+  }
+}
+
+.hub-sidebar-width {
+  width: 100%;
+  flex-shrink: 0;
+}
+@media (min-width: 1024px) {
+  .hub-sidebar-width {
+    width: 18rem; /* 288px */
+  }
+}
+
+/* Sidebar widget spacing standard */
+.sidebar-widget-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 16px);
+}
+
+/* ── Mobile Drawer Animation Override ── */
+@keyframes sheetSlideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+/* ── Skeleton block pulse ── */
+@keyframes hubSkeletonPulse {
+  0%, 100% { opacity: 0.5; }
+  50%      { opacity: 0.8; }
+}
+.hub-skeleton-pulse {
+  animation: hubSkeletonPulse 1.6s ease-in-out infinite;
+}
+
+/* ── Staggered entrance for hub content ── */
+@keyframes hubContentEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Card entrance (GlassCard migration compatibility) ── */
+@keyframes cardEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hub-stagger > * {
+  animation: hubContentEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  opacity: 0;
+}
+.hub-stagger > *:nth-child(1) { animation-delay: 0.04s; }
+.hub-stagger > *:nth-child(2) { animation-delay: 0.08s; }
+.hub-stagger > *:nth-child(3) { animation-delay: 0.12s; }
+.hub-stagger > *:nth-child(4) { animation-delay: 0.16s; }
+.hub-stagger > *:nth-child(5) { animation-delay: 0.20s; }
+.hub-stagger > *:nth-child(6) { animation-delay: 0.24s; }
+.hub-stagger > *:nth-child(7) { animation-delay: 0.28s; }
+.hub-stagger > *:nth-child(8) { animation-delay: 0.32s; }

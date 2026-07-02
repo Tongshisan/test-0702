@@ -1,0 +1,53 @@
+#!/usr/bin/env sh
+# .husky/pre-commit
+# Runs two checks on staged .ts/.tsx files:
+#   1. ESLint — blocks hardcoded colors and route element violations
+#   2. TDZ checker — blocks React hook ordering bugs (temporal dead zone)
+
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Get list of staged .ts / .tsx files
+STAGED=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ts|tsx)$' || true)
+
+if [ -z "$STAGED" ]; then
+  echo "No staged TypeScript files — skipping checks."
+  exit 0
+fi
+
+echo "Staged TypeScript files:"
+echo "$STAGED" | tr '\n' ' '
+echo ""
+
+# ── 1. ESLint ────────────────────────────────────────────────────────────────
+echo ""
+echo "Running ESLint on staged files..."
+npx eslint --max-warnings 0 $STAGED
+
+if [ $? -ne 0 ]; then
+  echo ""
+  echo "ESLint failed. Fix the issues above before committing."
+  echo "Common causes:"
+  echo "  - Hardcoded colors (#ef4444, #f97316, #22c55e etc.) — use CSS vars instead"
+  echo "  - Route element passed as lazy() instead of <Component />"
+  exit 1
+fi
+
+echo "ESLint passed ✓"
+
+# ── 2. Temporal Dead Zone (TDZ) checker ─────────────────────────────────────
+# Scans all .tsx files (not just staged) to catch cross-file ordering issues
+echo ""
+echo "Running TDZ hook-order checker..."
+npx tsx scripts/check-temporal-dead-zone.ts
+
+if [ $? -ne 0 ]; then
+  echo ""
+  echo "TDZ check failed. Fix the hook ordering issues above before committing."
+  echo "Common cause: a useEffect/useMemo dependency array references a variable"
+  echo "declared by a later const = useSomething(...) in the same component."
+  exit 1
+fi
+
+echo "TDZ check passed ✓"
+echo ""
+echo "All checks passed. Proceeding with commit."

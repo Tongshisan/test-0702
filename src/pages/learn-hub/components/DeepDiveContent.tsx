@@ -1,0 +1,823 @@
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import GlossaryTerm from "@/components/feature/GlossaryTerm";
+import SectionFeedback from "@/components/feature/SectionFeedback";
+import SectionNotes from "@/components/feature/SectionNotes";
+import TryInCalculator from "@/components/feature/TryInCalculator";
+import LearnAIPanel from "@/components/feature/LearnAIPanel";
+import SectionReadMark from "@/components/feature/SectionReadMark";
+import { useLearnSectionProgress } from "@/hooks/useLearnSectionProgress";
+import { useRigContext as useBuildContext } from "@/hooks/useRigContext";
+import { useWattMemory } from "@/hooks/useWattMemory";
+import { saveLastSection } from "@/components/feature/LearnContinueStrip";
+import {
+  ESSENTIAL_FORMULAS,
+  WIRE_TYPES,
+  TOOLS_LIST,
+  VOLTAGE_TABLE,
+  DATASHEET_FIELDS,
+  BATTERY_COMPARE,
+  MPPT_VS_PWM,
+  SIZING_STEPS,
+  FUSE_HIERARCHY,
+  BUILDS,
+  DEEP_DIVE_MISTAKES,
+  DESIGN_ORDER_STEPS,
+  BRANCH_FUSE_ARCHITECTURE,
+} from "@/pages/electrical-deep-dive/deepDiveData";
+
+function AskCommunityShortcut({ sectionLabel, tag }: { sectionLabel: string; tag: string }) {
+  const navigate = useNavigate();
+  return (
+    <div className="mt-6 flex items-center gap-4 rounded-xl p-4 border" style={{ background: "var(--color-learn-10)", borderColor: "var(--color-learn-20)" }}>
+      <div className="w-9 h-9 flex items-center justify-center rounded-xl flex-shrink-0" style={{ background: "var(--color-learn-20)" }}>
+        <i className="ri-question-answer-line text-base" style={{ color: "var(--color-learn)" }} />
+      </div>
+      <div className="flex-1">
+        <p className="text-sm font-semibold text-ink">Still confused about {sectionLabel}?</p>
+        <p className="text-xs text-ink-muted mt-0.5">Ask the community — real members who&apos;ve done it will answer.</p>
+      </div>
+      <button
+        onClick={() => {
+          const params = new URLSearchParams({ modal: "ask", prefillTag: tag, prefillBody: `I'm reading the ${sectionLabel} section and I'm not sure about...` });
+          navigate(`/community?${params.toString()}`);
+        }}
+        className="flex items-center gap-1.5 text-white text-xs font-semibold px-4 py-2 rounded-full transition-opacity hover:opacity-80 cursor-pointer whitespace-nowrap flex-shrink-0"
+        style={{ background: "var(--color-learn)" }}
+      >
+        Ask a Question <i className="ri-arrow-right-line" />
+      </button>
+    </div>
+  );
+}
+
+export default function DeepDiveContent({ onReadProgress }: { onReadProgress?: (pct: number) => void }) {
+  const [activeBuild, setActiveBuild] = useState(0);
+  const [expandedMistake, setExpandedMistake] = useState<number | null>(null);
+  const buildCtx = useBuildContext();
+  const wattMemory = useWattMemory();
+  const { readSections } = useLearnSectionProgress({
+    page: "/electrical-deep-dive",
+    sectionIds: ["fundamentals", "formulas", "equipment", "cable-sizing", "tools", "system-voltage", "solar-panels", "batteries", "charge-controllers", "inverters", "system-sizing", "fuse-types", "monitoring-safety", "vehicle-integration", "build-guide", "common-mistakes"],
+    onSectionRead: (label) => wattMemory.recordLearnSection(label, "read"),
+  });
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+      onReadProgress?.(progress);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [onReadProgress]);
+
+  useEffect(() => {
+    const SECTION_LABELS: Record<string, string> = {
+      fundamentals: "Electrical Units & Basics", formulas: "Essential Formulas",
+      equipment: "Equipment Overview", "cable-sizing": "Cable Sizing Reference",
+      tools: "Required Tools", "system-voltage": "System Voltage",
+      "solar-panels": "Solar Panels", batteries: "Batteries",
+      "charge-controllers": "Charge Controllers", inverters: "Inverters & AC",
+      "system-sizing": "Sizing Your System", "fuse-types": "Fuse Types & Hierarchy",
+      "monitoring-safety": "Monitoring & Safety", "vehicle-integration": "Vehicle Integration",
+      "build-guide": "Step-by-Step Build Guide", "common-mistakes": "Common Technical Mistakes",
+    };
+    const sectionIds = Object.keys(SECTION_LABELS);
+    const handleScroll = () => {
+      for (let i = sectionIds.length - 1; i >= 0; i--) {
+        const el = document.getElementById(sectionIds[i]);
+        if (el && el.getBoundingClientRect().top <= 200) {
+          saveLastSection({ page: "/electrical-deep-dive", pageLabel: "Electrical Deep Dive", sectionId: sectionIds[i], sectionLabel: SECTION_LABELS[sectionIds[i]] });
+          break;
+        }
+      }
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const build = BUILDS[activeBuild];
+  const totalDaily = build.loads.reduce((sum, l) => sum + l.daily, 0);
+
+  return (
+    <div className="text-ink">
+      {/* ── FUNDAMENTALS ── */}
+      <section id="fundamentals" className="py-8 border-b border-surface-border">
+        <SectionReadMark isRead={readSections.has("fundamentals")} className="text-2xl font-black text-ink mb-4">Electrical Units &amp; Basics</SectionReadMark>
+        <p className="text-ink-muted text-sm leading-relaxed mb-8">You don&apos;t need an electrical engineering degree to design a safe off-grid system — but you do need to be comfortable with a handful of core concepts.</p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+          {[
+            { unit: "Volt (V)", symbol: "V", color: "text-[var(--color-warning)]", border: "border-[color-mix(in_srgb,var(--color-warning)_20%,transparent)]", bg: "bg-[color-mix(in_srgb,var(--color-warning)_5%,transparent)]", desc: "Electrical pressure — the force that pushes current through a circuit. Higher voltage = same power at lower current." },
+            { unit: "Ampere (A)", symbol: "A", color: "text-[var(--color-info)]", border: "border-[var(--color-info)]/20", bg: "bg-[var(--color-info)]/8", desc: "Current — the rate of electron flow. High current = thick cables, big fuses, and heat if undersized." },
+            { unit: "Watt (W)", symbol: "W", color: "text-ink", border: "border-surface-border", bg: "bg-surface-subtle", desc: "Power — the rate of energy use or production. W = V × A. Every device has a wattage rating." },
+            { unit: "Watt-hour (Wh)", symbol: "Wh", color: "text-[var(--color-success)]", border: "border-[color-mix(in_srgb,var(--color-success)_20%,transparent)]", bg: "bg-[color-mix(in_srgb,var(--color-success)_5%,transparent)]", desc: "Energy — power over time. A 100W device running for 10 hours uses 1000Wh (1kWh). Batteries are sized in Wh or Ah." },
+          ].map((u) => (
+            <div key={u.unit} className={`${u.bg} border ${u.border} rounded-xl p-4`}>
+              <div className={`text-3xl font-black ${u.color} mb-2`}>{u.symbol}</div>
+              <p className={`text-xs font-bold ${u.color} mb-1`}>{u.unit}</p>
+              <p className="text-xs text-ink-muted leading-relaxed">{u.desc}</p>
+            </div>
+          ))}
+        </div>
+        <AskCommunityShortcut sectionLabel="Electrical Units" tag="Fundamentals" />
+        <LearnAIPanel sectionTitle="Electrical Units & Basics" sectionContent="Volt (V): electrical pressure — higher voltage = same power at lower current. Ampere (A): rate of electron flow — high current requires thick cables. Watt (W): power = V × A. Watt-hour (Wh): energy = power over time. Amp-hours (Ah): battery capacity — 100Ah at 24V = 2,400Wh." buildContext={buildCtx.ready ? buildCtx : null} pageId="electrical-deep-dive" sectionId="fundamentals" />
+      </section>
+
+      {/* ── FORMULAS ── */}
+      <section id="formulas" className="py-10 border-b border-surface-border">
+        <SectionReadMark isRead={readSections.has("formulas")} className="text-2xl font-black text-ink mb-4">Essential Formulas</SectionReadMark>
+        <p className="text-ink-muted text-sm leading-relaxed mb-6">These seven formulas are the ones that come up on every single build. Master these and you can size any component in your system.</p>
+        <div className="bg-white border border-surface-border rounded-xl overflow-hidden mb-8">
+          <div className="px-5 py-4 border-b border-surface-border bg-surface-subtle">
+            <h3 className="text-sm font-semibold text-ink">The Seven Essential Calculations</h3>
+          </div>
+          <div className="divide-y divide-stone-100">
+            {ESSENTIAL_FORMULAS.map((f) => (
+              <div key={f.name} className="px-5 py-4 grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
+                <div>
+                  <p className="text-xs font-semibold text-ink">{f.name}</p>
+                  <p className="text-lg font-black font-mono mt-1" style={{ color: "var(--color-learn)" }}>{f.formula}</p>
+                </div>
+                <p className="text-xs text-ink-muted leading-relaxed">{f.desc}</p>
+                <div className="bg-surface-subtle border border-surface-border rounded-lg px-3 py-2">
+                  <p className="text-[10px] uppercase tracking-wider text-ink-faint mb-1">Example</p>
+                  <p className="text-xs text-ink-muted leading-relaxed">{f.example}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <TryInCalculator tool="cable-checker" label="Apply these formulas to your circuits" description="Enter your load, cable length, and system voltage — the Wire Calculator does all the maths." />
+        <AskCommunityShortcut sectionLabel="Essential Formulas" tag="Sizing" />
+        <LearnAIPanel sectionTitle="Essential Formulas" sectionContent="Seven essential calculations: Ohm's Law (V=IR), Power (W=VA), Daily energy budget (sum all loads × hours), Solar sizing (Daily Wh ÷ PSH × 1.25), Battery sizing (Daily Wh × days ÷ DoD), Cable sizing (Amps × resistance × length = voltage drop), MPPT sizing (Panel Watts ÷ Battery V × 1.25)." buildContext={buildCtx.ready ? buildCtx : null} pageId="electrical-deep-dive" sectionId="formulas" />
+      </section>
+
+      {/* ── EQUIPMENT ── */}
+      <section id="equipment" className="py-10 border-b border-surface-border">
+        <h2 className="text-2xl font-black text-ink mb-4">Equipment Overview</h2>
+        <p className="text-ink-muted text-sm leading-relaxed mb-8">The physical hardware that connects your system — wire types, termination hardware, and distribution components.</p>
+        <h3 className="text-base font-bold mb-4 text-ink">Wire &amp; Cable Types</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+          {WIRE_TYPES.map((w) => (
+            <div key={w.type} className="bg-white border border-surface-border rounded-xl p-4">
+              <p className={`text-sm font-bold ${w.color} mb-1`}>{w.type}</p>
+              <p className="text-[10px] uppercase tracking-wider text-ink-faint mb-2">{w.use}</p>
+              <p className="text-xs text-ink-muted leading-relaxed">{w.note}</p>
+            </div>
+          ))}
+        </div>
+        <div className="bg-[color-mix(in_srgb,var(--color-danger)_5%,transparent)] border border-[color-mix(in_srgb,var(--color-danger)_20%,transparent)] rounded-xl p-5">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 flex items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--color-danger)_20%,transparent)] flex-shrink-0">
+              <i className="ri-error-warning-line text-[var(--color-danger)]" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-[var(--color-danger)] mb-2">Crimp, don&apos;t solder high-current lugs</p>
+              <p className="text-xs text-ink-muted leading-relaxed">Solder wicks into the strands of flexible cable, making them rigid. Under vibration, the cable flexes at the solder boundary and breaks — often inside the insulation where you can&apos;t see it.</p>
+            </div>
+          </div>
+        </div>
+        <AskCommunityShortcut sectionLabel="Equipment Overview" tag="Fundamentals" />
+      </section>
+
+      {/* ── CABLE SIZING ── */}
+      <section id="cable-sizing" className="py-10 border-b border-surface-border">
+        <SectionReadMark isRead={readSections.has("cable-sizing")} className="text-2xl font-black text-ink mb-4">Cable Sizing Reference</SectionReadMark>
+        <p className="text-ink-muted text-sm leading-relaxed mb-8 max-w-2xl">Cable sizing is a two-variable problem: current (Amps) and run length (metres). Get either wrong and you get resistive heating, voltage drop, or fire.</p>
+        <div className="bg-white border border-surface-border rounded-xl overflow-hidden mb-8">
+          <div className="px-5 py-4 border-b border-surface-border bg-surface-subtle">
+            <h3 className="text-base font-bold text-ink">Ampacity Table — Flexible DC Cable</h3>
+            <p className="text-xs text-ink-faint mt-1">75°C rated conductor · single cable · free air · 30°C base · AU/EU: mm² · USA/CA: AWG</p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-surface-border bg-surface-subtle">
+                  <th className="text-left py-2 px-2 font-medium text-ink-faint">mm² (AU/EU/UK)</th>
+                  <th className="text-left py-2 px-2 font-medium text-ink-faint">AWG (USA/CA)</th>
+                  <th className="text-left py-2 px-2 font-medium text-ink-faint">Max Amps</th>
+                  <th className="text-left py-2 px-2 font-medium text-ink-faint">Resistance (mΩ/m)</th>
+                  <th className="text-left py-2 px-2 font-medium text-ink-faint">Typical application</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  { mm: "2.5mm²", awg: "AWG 14", amps: "25A", res: "7.41", use: "Branch circuits, lighting, USB hubs" },
+                  { mm: "4mm²", awg: "AWG 12", amps: "32A", res: "4.61", use: "MPPT battery cable (small), fridge" },
+                  { mm: "6mm²", awg: "AWG 10", amps: "40A", res: "3.08", use: "MPPT battery cable (mid), DC-DC charger" },
+                  { mm: "10mm²", awg: "AWG 8", amps: "57A", res: "1.83", use: "MPPT battery cable (large), 600W inverter" },
+                  { mm: "16mm²", awg: "AWG 6", amps: "76A", res: "1.15", use: "1000W inverter @ 24V, large battery interconnects" },
+                  { mm: "25mm²", awg: "AWG 4", amps: "101A", res: "0.727", use: "1500W inverter @ 12V, battery to busbar" },
+                  { mm: "35mm²", awg: "AWG 2", amps: "125A", res: "0.524", use: "2000W inverter @ 12V, large battery banks" },
+                  { mm: "50mm²", awg: "AWG 1/0", amps: "151A", res: "0.387", use: "2000W+ inverter @ 12V, commercial/high-current runs" },
+                ].map((row, i) => (
+                  <tr key={row.mm} className={`border-b border-surface-border ${i % 2 === 0 ? "" : "bg-surface-subtle/50"}`}>
+                    <td className="py-2 px-2 font-bold" style={{ color: "var(--color-learn)" }}>{row.mm}</td>
+                    <td className="py-2 px-2 font-semibold text-ink-muted">{row.awg}</td>
+                    <td className="py-2 px-2 font-semibold text-ink">{row.amps}</td>
+                    <td className="py-2 px-2 text-[var(--color-info)] font-mono">{row.res}</td>
+                    <td className="py-2 px-2 text-ink-muted">{row.use}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div className="rounded-xl p-5 flex flex-col md:flex-row items-start md:items-center gap-4 border" style={{ background: "var(--color-learn-10)", borderColor: "var(--color-learn-20)" }}>
+          <div className="w-10 h-10 flex items-center justify-center rounded-xl flex-shrink-0" style={{ background: "var(--color-learn-20)" }}>
+            <i className="ri-calculator-line text-lg" style={{ color: "var(--color-learn)" }} />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-bold text-ink mb-0.5">Wire Size Calculator</p>
+            <p className="text-xs text-ink-muted leading-relaxed">Enter current, run length, and system voltage — get the correct cable size, voltage drop percentage, and fuse rating instantly.</p>
+          </div>
+          <Link to="/cable-checker" className="flex items-center gap-2 text-white text-sm font-semibold px-5 py-2.5 rounded-full transition-opacity hover:opacity-80 cursor-pointer whitespace-nowrap flex-shrink-0" style={{ background: "var(--color-learn)" }}>
+            Open Cable Checker <i className="ri-arrow-right-line" />
+          </Link>
+        </div>
+        <AskCommunityShortcut sectionLabel="Cable Sizing" tag="Cable Sizing" />
+        <LearnAIPanel sectionTitle="Cable Sizing Reference" sectionContent="Ampacity table for flexible DC cable: 2.5mm² (AWG14) = 25A, 4mm² (AWG12) = 32A, 6mm² (AWG10) = 40A, 10mm² (AWG8) = 57A, 16mm² (AWG6) = 76A, 25mm² (AWG4) = 101A, 35mm² (AWG2) = 125A, 50mm² (AWG1/0) = 151A. These are free-air ratings — derate for bundled, conduit, or engine bay installation." buildContext={buildCtx.ready ? buildCtx : null} pageId="electrical-deep-dive" sectionId="cable-sizing" />
+        <SectionFeedback page="electrical-deep-dive" sectionId="ch-fundamentals" sectionLabel="Fundamentals & Equipment" theme="light" />
+        <SectionNotes page="electrical-deep-dive" pageLabel="Electrical Deep Dive" sectionId="ch-fundamentals" sectionLabel="Fundamentals & Equipment" theme="light" />
+      </section>
+
+      {/* ── TOOLS ── */}
+      <section id="tools" className="py-10 border-b border-surface-border">
+        <h2 className="text-2xl font-black text-ink mb-4">Required Tools</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {TOOLS_LIST.map((cat) => (
+            <div key={cat.cat} className="bg-white border border-surface-border rounded-xl p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-7 h-7 flex items-center justify-center rounded-lg bg-surface-subtle">
+                  <i className={`${cat.icon} ${cat.color} text-sm`} />
+                </div>
+                <p className={`text-sm font-bold ${cat.color}`}>{cat.cat}</p>
+              </div>
+              <ul className="space-y-1.5">
+                {cat.tools.map((t) => (
+                  <li key={t} className="flex items-start gap-2">
+                    <i className="ri-arrow-right-line text-[10px] text-stone-300 mt-1 flex-shrink-0" />
+                    <p className="text-xs text-ink-muted leading-relaxed">{t}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── SYSTEM VOLTAGE ── */}
+      <section id="system-voltage" className="py-10 border-b border-surface-border">
+        <h2 className="text-2xl font-black text-ink mb-4">System Voltage</h2>
+        <p className="text-ink-muted text-sm leading-relaxed mb-6">System voltage is the first decision — and one of the hardest to change later. The core principle: <strong className="text-ink">higher voltage = lower current for the same power</strong>, which means smaller, cheaper cable throughout the system.</p>
+        <div className="flex flex-col gap-3 mb-8">
+          {[
+            { volt: "12V", color: "text-[var(--color-info)]", who: "Vehicles with existing 12V DC loads, simple weekend setups, small campers under 400Ah" },
+            { volt: "24V", color: "text-[var(--color-warning)]", who: "Most van builds, camper trailers, small cabins — the most balanced option for solar systems above 600W" },
+          ].map((r) => (
+            <div key={r.volt} className="flex gap-3 items-start rounded-lg p-3 bg-white border border-surface-border">
+              <span className={`text-xl font-black ${r.color} opacity-60`}>{r.volt}</span>
+              <p className="text-sm text-ink-muted leading-relaxed">{r.who}</p>
+            </div>
+          ))}
+        </div>
+        <div className="overflow-x-auto mb-8">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b border-surface-border">
+                <th className="text-left py-2 px-3 font-medium text-ink-faint">Factor</th>
+                <th className="text-center py-2 px-3 font-semibold text-[var(--color-warning)]">12V</th>
+                <th className="text-center py-2 px-3 font-semibold text-ink-muted">24V</th>
+              </tr>
+            </thead>
+            <tbody>
+              {VOLTAGE_TABLE.map((row, i) => (
+                <tr key={row.label} className={`border-b border-surface-border ${i % 2 === 0 ? "bg-surface-subtle/50" : ""}`}>
+                  <td className="py-2.5 px-3 font-medium text-sm text-ink-muted">{row.label}</td>
+                  <td className="py-2.5 px-3 text-center text-xs text-ink-muted">{row.v12}</td>
+                  <td className="py-2.5 px-3 text-center text-xs text-ink-muted">{row.v24}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <AskCommunityShortcut sectionLabel="System Voltage" tag="Sizing" />
+        <LearnAIPanel sectionTitle="System Voltage" sectionContent="Higher voltage = lower current for same power = smaller cheaper cable throughout the system. 12V: for vehicles with existing 12V DC loads, simple weekend setups, small campers. 24V: most van builds, camper trailers, small cabins — best for solar above 600W." buildContext={buildCtx.ready ? buildCtx : null} pageId="electrical-deep-dive" sectionId="system-voltage" />
+      </section>
+
+      {/* ── SOLAR PANELS ── */}
+      <section id="solar-panels" className="py-10 border-b border-surface-border">
+        <h2 className="text-2xl font-black text-ink mb-4">Solar Panels</h2>
+        <p className="text-ink-muted text-sm leading-relaxed mb-6">Nearly all modern off-grid panels use monocrystalline silicon. The panel label (Pmax) is measured under Standard Test Conditions (<GlossaryTerm term="STC">STC</GlossaryTerm>): 1000W/m² irradiance at exactly 25°C. Real-world output is typically 75–85% of <GlossaryTerm term="STC">STC</GlossaryTerm>.</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <div className="bg-[color-mix(in_srgb,var(--color-warning)_5%,transparent)] border border-[color-mix(in_srgb,var(--color-warning)_20%,transparent)] rounded-xl p-4">
+            <div className="flex items-start gap-2">
+              <div className="w-5 h-5 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i className="ri-alert-line text-[var(--color-warning)] text-sm" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold mb-1 text-ink">The cold <GlossaryTerm term="Voc">Voc</GlossaryTerm> problem</p>
+                <p className="text-xs text-ink-muted leading-relaxed">Solar cell voltage <em>increases</em> as temperature drops — typically by 0.3–0.4% per °C below 25°C. Always apply the cold-temperature correction using the panel&apos;s <GlossaryTerm term="Voc">Voc</GlossaryTerm> temperature coefficient before selecting a controller.</p>
+              </div>
+            </div>
+          </div>
+          <div className="bg-white border border-surface-border rounded-xl overflow-hidden">
+            <div className="p-4 border-b border-surface-border bg-surface-subtle">
+              <h3 className="text-sm font-semibold text-ink">Reading the Datasheet</h3>
+            </div>
+            <div className="divide-y divide-stone-100">
+              {DATASHEET_FIELDS.map((f) => (
+                <div key={f.label} className="flex items-center px-4 py-2.5 gap-3">
+                  <span className="text-xs font-mono font-semibold w-28 flex-shrink-0" style={{ color: "var(--color-learn)" }}>{f.label}</span>
+                  <span className="text-xs w-20 flex-shrink-0 font-mono text-ink-faint">{f.example}</span>
+                  <span className="text-xs text-ink-muted leading-tight">{f.why}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <AskCommunityShortcut sectionLabel="Solar Panels" tag="Solar Panels" />
+      </section>
+
+      {/* ── BATTERIES ── */}
+      <section id="batteries" className="py-10 border-b border-surface-border">
+        <SectionReadMark isRead={readSections.has("batteries")} className="text-2xl font-black text-ink mb-6">Batteries</SectionReadMark>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+          {BATTERY_COMPARE.map((b) => (
+            <div key={b.type} className={`border ${b.border} ${b.bg} rounded-xl p-5 flex flex-col`}>
+              <div className="flex items-center gap-3 mb-4">
+                <div className={`w-10 h-10 flex items-center justify-center ${b.bg} rounded-xl border ${b.border}`}>
+                  <i className={`${b.icon} ${b.color} text-lg`} />
+                </div>
+                <h3 className={`text-base font-bold ${b.color}`}><GlossaryTerm term={b.type === "LiFePO4" ? "LiFePO4" : b.type === "AGM" ? "AGM" : b.type}>{b.type}</GlossaryTerm></h3>
+              </div>
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                {[
+                  { l: "Usable DoD", v: b.dod },
+                  { l: "Cycle life", v: b.cycles },
+                  { l: "Weight", v: b.weight },
+                  { l: "Self-discharge", v: b.selfDischarge },
+                ].map((s) => (
+                  <div key={s.l}>
+                    <p className="text-[10px] uppercase tracking-wider text-ink-faint">{s.l}</p>
+                    <p className="text-xs font-semibold mt-0.5 text-ink">{s.v}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-ink-muted leading-relaxed flex-1">{b.notes}</p>
+              <div className={`mt-3 pt-3 border-t ${b.border}`}>
+                <p className="text-[10px] text-ink-faint">Cost</p>
+                <p className="text-xs font-semibold text-ink">{b.cost}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <AskCommunityShortcut sectionLabel="Batteries" tag="Battery" />
+        <LearnAIPanel sectionTitle="Battery Chemistry Deep Dive" sectionContent="LiFePO4: 80-95% usable DoD, 2000-5000+ cycles, lightweight. AGM: 50% DoD, 300-500 cycles, heavy. Key concepts: DoD = how much you can safely use. SoC = state of charge — LiFePO4 needs a shunt monitor, voltage is useless. C-rate = charge/discharge rate relative to capacity — exceeding it damages cells." buildContext={buildCtx.ready ? buildCtx : null} pageId="electrical-deep-dive" sectionId="batteries" />
+      </section>
+
+      {/* ── CHARGE CONTROLLERS ── */}
+      <section id="charge-controllers" className="py-10 border-b border-surface-border">
+        <SectionReadMark isRead={readSections.has("charge-controllers")} className="text-2xl font-black text-ink mb-4">Charge Controllers</SectionReadMark>
+        <p className="text-ink-muted text-sm leading-relaxed mb-6">A charge controller sits between your solar array and battery bank, preventing overcharging and managing charge stages.</p>
+        <div className="overflow-x-auto mb-6">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b border-surface-border">
+                <th className="text-left py-2 px-3 font-medium text-ink-faint">Aspect</th>
+                <th className="text-center py-2 px-3 font-semibold text-[var(--color-warning)]"><GlossaryTerm term="MPPT">MPPT</GlossaryTerm></th>
+                <th className="text-center py-2 px-3 font-semibold text-ink-muted"><GlossaryTerm term="PWM">PWM</GlossaryTerm></th>
+              </tr>
+            </thead>
+            <tbody>
+              {MPPT_VS_PWM.map((row) => (
+                <tr key={row.aspect} className="border-b border-surface-border">
+                  <td className="py-2.5 px-3 text-ink-muted">{row.aspect}</td>
+                  <td className={`py-2.5 px-3 text-center ${row.winner === "mppt" ? "text-[var(--color-warning)] font-semibold" : "text-ink-faint"}`}>{row.mppt}</td>
+                  <td className={`py-2.5 px-3 text-center ${row.winner === "pwm" ? "text-ink font-semibold" : "text-ink-faint"}`}>{row.pwm}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <AskCommunityShortcut sectionLabel="Charge Controllers" tag="MPPT" />
+        <LearnAIPanel sectionTitle="Charge Controllers — MPPT vs PWM" sectionContent="MPPT: maximum power point tracking, 93-97% efficient, handles high panel voltage. PWM: 70-80% efficient, panel must match battery voltage, only for tiny systems. MPPT sizing: (Panel Watts ÷ Battery Voltage) × 1.25." buildContext={buildCtx.ready ? buildCtx : null} pageId="electrical-deep-dive" sectionId="charge-controllers" />
+      </section>
+
+      {/* ── INVERTERS ── */}
+      <section id="inverters" className="py-10 border-b border-surface-border">
+        <h2 className="text-2xl font-black text-ink mb-4">Inverters &amp; AC Systems</h2>
+        <p className="text-ink-muted text-sm leading-relaxed mb-6">An inverter converts your DC battery bank into AC mains power.</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+          {[
+            { type: "Standalone Inverter", color: "text-[var(--color-info)]", border: "border-[var(--color-info)]/20", bg: "bg-[var(--color-info)]/8", badge: "Simple builds", badgeBg: "bg-[var(--color-info)]/8 text-[var(--color-info)] border-[var(--color-info)]/20", desc: "Converts DC to AC only. No built-in charger. Best for systems where you only need AC occasionally.", when: "Use when: you have a dedicated solar charger and only need AC for occasional loads like a coffee machine or power tool." },
+            { type: "Inverter-Charger (Combi)", color: "text-[var(--color-warning)]", border: "border-[color-mix(in_srgb,var(--color-warning)_20%,transparent)]", bg: "bg-[color-mix(in_srgb,var(--color-warning)_5%,transparent)]", badge: "Full-time builds", badgeBg: "bg-[color-mix(in_srgb,var(--color-warning)_5%,transparent)] text-[var(--color-warning)] border-[color-mix(in_srgb,var(--color-warning)_20%,transparent)]", desc: "Combines a pure sine wave inverter with a multi-stage battery charger and shore power passthrough.", when: "Use when: you stay at campsites with shore power, or need a single unit to handle both inverting and charging." },
+            { type: "Pure Sine Wave", color: "text-[var(--color-success)]", border: "border-[color-mix(in_srgb,var(--color-success)_20%,transparent)]", bg: "bg-[color-mix(in_srgb,var(--color-success)_5%,transparent)]", badge: "Always choose this", badgeBg: "bg-[color-mix(in_srgb,var(--color-success)_5%,transparent)] text-[var(--color-success)] border-[color-mix(in_srgb,var(--color-success)_20%,transparent)]", desc: "Produces clean AC power identical to the grid. Required for sensitive electronics, motors, and all modern appliances.", when: "Required for: laptops, TVs, induction cooktops, power tools, CPAP machines." },
+            { type: "Modified Sine Wave", color: "text-[var(--color-danger)]", border: "border-[color-mix(in_srgb,var(--color-danger)_20%,transparent)]", bg: "bg-[color-mix(in_srgb,var(--color-danger)_5%,transparent)]", badge: "Avoid", badgeBg: "bg-[color-mix(in_srgb,var(--color-danger)_5%,transparent)] text-[var(--color-danger)] border-[color-mix(in_srgb,var(--color-danger)_20%,transparent)]", desc: "Produces a stepped waveform that approximates AC. Can damage sensitive electronics.", when: "Only acceptable for: simple resistive loads like incandescent lights. Avoid for anything with a motor or electronics." },
+          ].map((inv) => (
+            <div key={inv.type} className={`${inv.bg} border ${inv.border} rounded-xl p-5`}>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className={`text-sm font-bold ${inv.color}`}>{inv.type}</h3>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${inv.badgeBg}`}>{inv.badge}</span>
+              </div>
+              <p className="text-xs text-ink-muted leading-relaxed mb-3">{inv.desc}</p>
+              <div className="bg-white border border-surface-border rounded-lg p-3 text-xs text-ink-faint leading-relaxed italic">{inv.when}</div>
+            </div>
+          ))}
+        </div>
+        <AskCommunityShortcut sectionLabel="Inverters" tag="Inverter" />
+        <SectionFeedback page="electrical-deep-dive" sectionId="ch-components" sectionLabel="Core Components" theme="light" />
+        <SectionNotes page="electrical-deep-dive" pageLabel="Electrical Deep Dive" sectionId="ch-components" sectionLabel="Core Components" theme="light" />
+      </section>
+
+      {/* ── SYSTEM SIZING ── */}
+      <section id="system-sizing" className="py-10 border-b border-surface-border">
+        <SectionReadMark isRead={readSections.has("system-sizing")} className="text-2xl font-black text-ink mb-4">Sizing Your System</SectionReadMark>
+        <p className="text-ink-muted text-sm leading-relaxed mb-6">The most common and costly mistakes in off-grid builds come from skipping the sizing process — buying components first and calculating later.</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
+          {SIZING_STEPS.map((s) => (
+            <div key={s.step} className={`border ${s.border} rounded-xl p-5 bg-white`}>
+              <div className="flex items-center gap-3 mb-3">
+                <span className={`text-3xl font-black ${s.color} opacity-40`}>{s.step}</span>
+                <h4 className={`text-sm font-bold ${s.color}`}>{s.title}</h4>
+              </div>
+              <p className="text-xs text-ink-muted leading-relaxed mb-3">{s.desc}</p>
+              <div className={`${s.bg} border ${s.border} rounded-lg p-3`}>
+                <p className="text-[10px] uppercase tracking-wider text-ink-faint mb-1">Pro tip</p>
+                <p className="text-xs text-ink-muted leading-relaxed">{s.tip}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <AskCommunityShortcut sectionLabel="System Sizing" tag="Sizing" />
+        <LearnAIPanel sectionTitle="System Sizing" sectionContent="Don't buy before calculating. Six steps: 1) Daily energy load (Watts × hours per device). 2) Location peak sun hours. 3) Solar = (Daily Wh ÷ PSH) × 1.25. 4) Battery = (Daily Wh × autonomy days) ÷ DoD. 5) MPPT = (Panel Watts ÷ Battery V) × 1.25. 6) Cable sizing for each circuit." buildContext={buildCtx.ready ? buildCtx : null} pageId="electrical-deep-dive" sectionId="system-sizing" />
+      </section>
+
+      {/* ── FUSE TYPES ── */}
+      <section id="fuse-types" className="py-10 border-b border-surface-border">
+        <SectionReadMark isRead={readSections.has("fuse-types")} className="text-2xl font-black text-ink mb-4">Fuse Types &amp; Hierarchy</SectionReadMark>
+        <p className="text-ink-muted text-sm leading-relaxed mb-6">The most common cause of DC electrical fires is inadequate fusing. Use a <GlossaryTerm term="Class T">Class T fuse</GlossaryTerm> for <GlossaryTerm term="LiFePO4">LiFePO4</GlossaryTerm> batteries and an <GlossaryTerm term="ANL">ANL fuse</GlossaryTerm> for <GlossaryTerm term="AGM">AGM</GlossaryTerm>. Size every fuse to the cable&apos;s <GlossaryTerm term="Ampacity">ampacity</GlossaryTerm>.</p>
+        <h3 className="text-base font-bold mb-4 text-ink">The Fuse Hierarchy</h3>
+        <div className="flex flex-col gap-3 mb-8">
+          {FUSE_HIERARCHY.map((f) => (
+            <div key={f.pos} className={`flex gap-4 items-start p-4 rounded-xl border ${f.bg} ${f.border}`}>
+              <div className={`w-8 h-8 flex items-center justify-center rounded-full ${f.bg} border ${f.border} flex-shrink-0`}>
+                <span className={`text-sm font-black ${f.color}`}>{f.pos}</span>
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+                  <p className="text-sm font-semibold text-ink">{f.location}</p>
+                  <span className={`text-xs font-mono ${f.color} px-2 py-0.5 rounded-md border ${f.border} bg-white`}>{f.type}</span>
+                </div>
+                <p className="text-xs text-ink-muted leading-relaxed">{f.purpose}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <AskCommunityShortcut sectionLabel="Fuse Types" tag="Fuses" />
+        <LearnAIPanel sectionTitle="Fuse Types & Hierarchy" sectionContent="Fuse hierarchy: 1) Main battery fuse (Class T for LiFePO4, ANL for AGM) within 150-300mm of positive terminal. 2) Sub-panel feed fuse. 3) Individual circuit fuses (blade, MIDI). Class T: fast-blow, clears 20,000A+ in microseconds — MANDATORY for LiFePO4. Always size fuse to cable ampacity, not device draw." buildContext={buildCtx.ready ? buildCtx : null} pageId="electrical-deep-dive" sectionId="fuse-types" />
+      </section>
+
+      {/* ── DESIGN ORDER ── */}
+      <section id="design-order" className="py-10 border-b border-surface-border">
+        <div className="flex items-center gap-4 mb-3">
+          <div className="w-12 h-12 flex items-center justify-center rounded-2xl flex-shrink-0" style={{ background: "var(--color-learn-10)", border: "1px solid var(--color-learn-20)" }}>
+            <i className="ri-loop-left-line text-xl" style={{ color: "var(--color-learn)" }} />
+          </div>
+          <div>
+            <span className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--color-learn)" }}>Design Paradigm</span>
+            <SectionReadMark isRead={readSections.has("design-order")} className="text-2xl font-black text-ink mt-1">Load → Fuse → Cable — The Correct Order</SectionReadMark>
+          </div>
+        </div>
+        <p className="text-ink-muted text-sm leading-relaxed mb-2 max-w-2xl">
+          The most common design mistake in DC systems: picking a cable first, then finding a fuse that fits. This is backwards. The fuse protects the cable, so the cable must be sized FROM the fuse, not the other way around.
+        </p>
+        <div className="rounded-xl p-4 mb-6" style={{ background: "color-mix(in srgb, var(--color-danger) 4%, transparent)", border: "1px solid color-mix(in srgb, var(--color-danger) 12%, transparent)" }}>
+          <p className="text-xs font-bold mb-1" style={{ color: "var(--color-danger)" }}>Wrong (common):</p>
+          <p className="text-xs text-ink-muted">Pick cable → check ampacity → pick fuse ≤ cable rating</p>
+          <p className="text-xs font-bold mt-3 mb-1" style={{ color: "var(--color-success)" }}>Correct (standards-compliant):</p>
+          <p className="text-xs text-ink-muted">Calculate load (Ib) → size fuse (In ≥ Ib × 1.25) → select cable (Iz ≥ In) → check voltage drop</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+          {DESIGN_ORDER_STEPS.map((s) => (
+            <div key={s.step} className={`${s.bg} border ${s.border} rounded-xl p-5`}>
+              <div className="flex items-center gap-3 mb-3">
+                <span className={`text-3xl font-black ${s.color}`}>{s.step}</span>
+                <h4 className={`text-sm font-bold ${s.color}`}>{s.label}</h4>
+              </div>
+              <p className="text-xs text-ink-muted leading-relaxed mb-3">{s.desc}</p>
+              <div className="bg-white border border-surface-border rounded-lg p-3 mb-2">
+                <p className="text-[9px] uppercase tracking-wider text-ink-faint mb-0.5">formula</p>
+                <p className="text-xs font-mono font-bold text-ink">{s.formula}</p>
+              </div>
+              <div className="bg-white border border-surface-border rounded-lg p-3">
+                <p className="text-[9px] uppercase tracking-wider text-ink-faint mb-0.5">worked example</p>
+                <p className="text-[10px] text-ink-muted leading-relaxed">{s.example}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="rounded-xl p-4" style={{ background: "color-mix(in srgb, var(--color-warning) 5%, transparent)", border: "1px solid color-mix(in srgb, var(--color-warning) 15%, transparent)" }}>
+          <div className="flex items-start gap-2">
+            <i className="ri-lightbulb-flash-line text-sm flex-shrink-0 mt-0.5" style={{ color: "var(--color-warning)" }} />
+            <div>
+              <p className="text-xs font-bold mb-1 text-ink">The 1.25× IS the fuse rule (NEC 210.20 / AS/NZS 3000 Cl 2.5)</p>
+              <p className="text-xs text-ink-muted leading-relaxed">
+                For continuous loads, the fuse must be sized at 125% of the load current. This is not an extra safety margin — it IS the fuse sizing rule. Don't apply it twice. The load gets ×1.25 once to determine the minimum fuse rating. Then pick the nearest standard fuse size (allowing up to 5% below if it's closer). Then select cable with ampacity ≥ that fuse rating.
+              </p>
+            </div>
+          </div>
+        </div>
+        <AskCommunityShortcut sectionLabel="Design Order" tag="Sizing" />
+        <SectionFeedback page="electrical-deep-dive" sectionId="design-order" sectionLabel="Design Order" theme="light" />
+      </section>
+
+      {/* ── BRANCH FUSE ARCHITECTURE ── */}
+      <section id="branch-architecture" className="py-10 border-b border-surface-border">
+        <div className="flex items-center gap-4 mb-3">
+          <div className="w-12 h-12 flex items-center justify-center rounded-2xl flex-shrink-0" style={{ background: "color-mix(in srgb, var(--color-success) 5%, transparent)", border: "1px solid color-mix(in srgb, var(--color-success) 15%, transparent)" }}>
+            <i className="ri-git-branch-line text-xl" style={{ color: "var(--color-success)" }} />
+          </div>
+          <div>
+            <span className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--color-success)" }}>System Architecture</span>
+            <SectionReadMark isRead={readSections.has("branch-architecture")} className="text-2xl font-black text-ink mt-1">Branch Fuse Architecture</SectionReadMark>
+          </div>
+        </div>
+        <p className="text-ink-muted text-sm leading-relaxed mb-6 max-w-2xl">
+          One big fuse at the battery is not enough. Every circuit needs protection. A fault on a 6mm² branch cable will not blow a 300A main fuse — the cable melts first. This is the most common wiring fault in DIY off-grid builds.
+        </p>
+        <div className="space-y-3 mb-6">
+          {BRANCH_FUSE_ARCHITECTURE.map((b) => (
+            <div key={b.level} className="bg-white border border-surface-border rounded-xl p-4 flex items-start gap-4">
+              <div className={`w-10 h-10 flex items-center justify-center rounded-xl flex-shrink-0 mt-0.5`} style={{ background: `color-mix(in srgb, currentColor 10%, transparent)`, color: b.color.split("-")[1] || "var(--color-ink)" }}>
+                <i className={`${b.icon} text-lg`} style={{ color: "inherit" }} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap mb-1">
+                  <h4 className={`text-sm font-bold ${b.color}`}>{b.level}</h4>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border" style={{ background: "var(--color-surface-subtle)", borderColor: "var(--color-surface-border)", color: "var(--color-ink-muted)" }}>{b.fuseType}</span>
+                </div>
+                <p className="text-[10px] uppercase tracking-wider text-ink-faint mb-1">{b.location}</p>
+                <p className="text-xs text-ink-muted leading-relaxed mb-2">{b.purpose}</p>
+                <div className="bg-surface-subtle border border-surface-border rounded-lg p-2.5">
+                  <p className="text-[9px] uppercase tracking-wider text-ink-faint mb-0.5">sizing rule</p>
+                  <p className="text-[10px] text-ink-muted leading-relaxed">{b.sizing}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="rounded-xl p-4" style={{ background: "color-mix(in srgb, var(--color-danger) 4%, transparent)", border: "1px solid color-mix(in srgb, var(--color-danger) 12%, transparent)" }}>
+          <div className="flex items-start gap-2">
+            <i className="ri-error-warning-line text-sm flex-shrink-0 mt-0.5" style={{ color: "var(--color-danger)" }} />
+            <div>
+              <p className="text-xs font-bold mb-1" style={{ color: "var(--color-danger)" }}>Why branch fuses matter — the math</p>
+              <p className="text-xs text-ink-muted leading-relaxed">
+                Your main battery fuse is 300A. An MPPT branch circuit uses 6mm² cable rated at 46A bundled. If that MPPT cable shorts to chassis, the fault current might be 500A at the short point — but limited by the tiny cable's resistance to maybe 200A. That's enough to melt the 6mm² cable in seconds but NOT enough to blow the 300A main fuse. The branch cable IS the fuse. And you just started a fire behind your cabinets.
+              </p>
+            </div>
+          </div>
+        </div>
+        <AskCommunityShortcut sectionLabel="Branch Fuse Architecture" tag="Fuses" />
+        <SectionFeedback page="electrical-deep-dive" sectionId="branch-architecture" sectionLabel="Branch Fuse Architecture" theme="light" />
+      </section>
+
+      {/* ── MONITORING ── */}
+      <section id="monitoring-safety" className="py-10 border-b border-surface-border">
+        <h2 className="text-2xl font-black text-ink mb-4">Monitoring &amp; Safety</h2>
+        <p className="text-ink-muted text-sm leading-relaxed mb-6">A well-monitored system is a safe system.</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <h3 className="text-base font-bold mb-4 text-ink"><GlossaryTerm term="BMS">BMS</GlossaryTerm> Protection Functions</h3>
+            <div className="space-y-2">
+              {[
+                { func: "Over-voltage protection (HVC)", desc: "Disconnects charging when any cell exceeds the maximum voltage (typically 3.65V for LiFePO4). Prevents overcharging and thermal runaway." },
+                { func: "Under-voltage protection (LVC)", desc: "Disconnects load when any cell drops below minimum voltage (typically 2.5V). Prevents deep discharge damage." },
+                { func: "Over-current protection", desc: "Disconnects if current exceeds the BMS rating. Protects cells from excessive discharge rates." },
+                { func: "Short circuit protection", desc: "Disconnects within microseconds of a short circuit. Essential for LiFePO4 which can deliver enormous fault currents." },
+                { func: "Temperature protection", desc: "Blocks charging below 0°C (prevents lithium plating) and above 60°C." },
+                { func: "Cell balancing", desc: "Equalises cell voltages to maximise usable capacity and extend pack life." },
+              ].map((p) => (
+                <div key={p.func} className="bg-white border border-surface-border rounded-xl p-3">
+                  <p className="text-xs font-semibold text-[var(--color-accent)] mb-1">{p.func}</p>
+                  <p className="text-xs text-ink-muted leading-relaxed">{p.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <h3 className="text-base font-bold mb-4 text-ink">System Monitoring Options</h3>
+            <div className="space-y-3">
+              {[
+                { name: "Victron BMV-712", type: "Shunt-based monitor", color: "text-[var(--color-warning)]", desc: "The gold standard for off-grid monitoring. Tracks SoC, voltage, current, power, and time-to-go. Bluetooth app." },
+                { name: "Victron Cerbo GX", type: "System hub + monitor", color: "text-[var(--color-info)]", desc: "Connects all Victron components into one system. Touchscreen display, VRM cloud portal, remote monitoring." },
+                { name: "Victron SmartShunt", type: "Shunt-only (no display)", color: "text-[var(--color-success)]", desc: "Same accuracy as BMV-712 but without the physical display. Pairs with the Victron Connect app." },
+              ].map((m) => (
+                <div key={m.name} className="bg-white border border-surface-border rounded-xl p-4">
+                  <div className="flex items-center justify-between mb-1">
+                    <h4 className={`text-sm font-semibold ${m.color}`}>{m.name}</h4>
+                    <span className="text-xs text-ink-faint">{m.type}</span>
+                  </div>
+                  <p className="text-xs text-ink-muted leading-relaxed">{m.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <AskCommunityShortcut sectionLabel="Monitoring & Safety" tag="Troubleshooting" />
+      </section>
+
+      {/* ── VEHICLE INTEGRATION ── */}
+      <section id="vehicle-integration" className="py-10 border-b border-surface-border">
+        <h2 className="text-2xl font-black text-ink mb-4">Vehicle Integration</h2>
+        <p className="text-ink-muted text-sm leading-relaxed mb-6">Charging from a vehicle alternator is one of the most misunderstood topics in van and RV builds. A DC-DC charger (B2B) is the correct solution.</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+          <div className="bg-[color-mix(in_srgb,var(--color-danger)_5%,transparent)] border border-[color-mix(in_srgb,var(--color-danger)_20%,transparent)] rounded-xl p-5">
+            <h3 className="text-base font-bold text-[var(--color-danger)] mb-3">Why VSRs Fail with Smart Alternators</h3>
+            <p className="text-xs text-ink-muted leading-relaxed mb-3">Modern vehicles use smart alternators that vary output voltage (11.5–15V) to improve fuel economy. A VSR triggers at a fixed voltage — but a smart alternator may never reach this threshold.</p>
+            <div className="space-y-2 text-xs text-ink-muted">
+              {["Unreliable triggering with variable alternator voltage", "No charge profile — dumps raw alternator voltage into battery", "Can overload the alternator by drawing too much current"].map((t) => (
+                <div key={t} className="flex items-start gap-2"><i className="ri-close-line text-[var(--color-danger)] flex-shrink-0 mt-0.5" /><p>{t}</p></div>
+              ))}
+            </div>
+          </div>
+          <div className="bg-[color-mix(in_srgb,var(--color-success)_5%,transparent)] border border-[color-mix(in_srgb,var(--color-success)_20%,transparent)] rounded-xl p-5">
+            <h3 className="text-base font-bold text-[var(--color-success)] mb-3">DC-DC Charger Advantages</h3>
+            <p className="text-xs text-ink-muted leading-relaxed mb-3">A DC-DC charger uses a proper multi-stage charge profile, works with any alternator voltage, and limits current draw to protect the alternator.</p>
+            <div className="space-y-2 text-xs text-ink-muted">
+              {["Works with smart alternators — triggers on D+ signal or voltage threshold", "Proper multi-stage charge profile for LiFePO4 or AGM", "Galvanic isolation — protects both batteries from each other", "Fixed output current — won't overload the alternator"].map((t) => (
+                <div key={t} className="flex items-start gap-2"><i className="ri-check-line text-[var(--color-success)] flex-shrink-0 mt-0.5" /><p>{t}</p></div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <AskCommunityShortcut sectionLabel="Vehicle Integration" tag="DC-DC" />
+        <LearnAIPanel sectionTitle="Vehicle Integration" sectionContent="DC-DC charger (recommended): proper multi-stage charge profile, works with smart alternators, galvanic isolation, fixed current won't overload alternator. VSR/split charge relay: avoid with LiFePO4 or smart alternators — simple on/off relay, unreliable with variable voltage." buildContext={buildCtx.ready ? buildCtx : null} pageId="electrical-deep-dive" sectionId="vehicle-integration" />
+      </section>
+
+      {/* ── BUILD GUIDE ── */}
+      <section id="build-guide" className="py-10 border-b border-surface-border">
+        <h2 className="text-2xl font-black text-ink mb-6">Step-by-Step Build Guide</h2>
+        <p className="text-ink-muted text-sm leading-relaxed mb-6">Three complete worked examples — from a simple weekend camper through to a full off-grid cabin.</p>
+        <div className="flex gap-2 mb-8 flex-wrap">
+          {BUILDS.map((b, i) => (
+            <button
+              key={b.id}
+              onClick={() => setActiveBuild(i)}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-all cursor-pointer whitespace-nowrap"
+              style={activeBuild === i
+                ? { background: "var(--color-learn-10)", borderColor: "var(--color-learn-20)", color: "var(--color-learn)" }
+                : { background: "#fff", borderColor: "#e5e7eb", color: "#6b7280" }
+              }
+            >
+              <span className={`text-xs px-2 py-0.5 rounded-full border ${b.tagBg} ${b.tagBorder} ${b.tagColor}`}>{b.tag}</span>
+              {b.title}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="bg-white border border-surface-border rounded-xl p-5">
+            <h4 className="text-sm font-bold text-ink mb-2">{build.title}</h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="border-b border-surface-border">
+                    <th className="text-left py-2 px-2 font-medium text-ink-faint">Device</th>
+                    <th className="text-center py-2 px-2 font-medium text-ink-faint">Watts</th>
+                    <th className="text-center py-2 px-2 font-medium text-ink-faint">Hrs/day</th>
+                    <th className="text-right py-2 px-2 font-medium text-ink-faint">Wh/day</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {build.loads.map((l, i) => (
+                    <tr key={i} className="border-b border-surface-border">
+                      <td className="py-2 px-2 text-ink-muted">{l.device}</td>
+                      <td className="py-2 px-2 text-center text-ink-faint">{l.watts}W</td>
+                      <td className="py-2 px-2 text-center text-ink-faint">{l.hours}h</td>
+                      <td className="py-2 px-2 text-right font-semibold text-ink">{l.daily.toLocaleString()}</td>
+                    </tr>
+                  ))}
+                  <tr style={{ background: "var(--color-learn-10)" }}>
+                    <td colSpan={3} className="py-2.5 px-2 text-xs font-bold" style={{ color: "var(--color-learn)" }}>Total daily load</td>
+                    <td className="py-2.5 px-2 text-right text-sm font-black" style={{ color: "var(--color-learn)" }}>{totalDaily.toLocaleString()} Wh</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <div className="bg-white border border-surface-border rounded-xl overflow-hidden mb-4">
+              <div className="px-5 py-3 border-b border-surface-border bg-surface-subtle">
+                <h4 className="text-sm font-bold text-ink">Component Selection</h4>
+                <p className="text-xs text-ink-faint mt-0.5">{build.subtitle}</p>
+              </div>
+              <div className="divide-y divide-stone-100">
+                {build.components.map((c, i) => (
+                  <div key={i} className="px-5 py-3">
+                    <div className="flex items-start gap-3">
+                      <span className="text-[10px] font-semibold rounded px-1.5 py-0.5 whitespace-nowrap flex-shrink-0 mt-0.5" style={{ background: "var(--color-learn-10)", color: "var(--color-learn)", border: "1px solid var(--color-learn-20)" }}>{c.cat}</span>
+                      <div>
+                        <p className="text-xs font-semibold text-ink">{c.item}</p>
+                        <p className="text-[10px] mt-0.5 text-ink-faint">{c.detail}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="bg-white border border-surface-border rounded-xl p-4">
+              <h4 className="text-sm font-bold text-ink mb-3">Key Design Decisions</h4>
+              <div className="space-y-2">
+                {build.notes.map((note, i) => (
+                  <div key={i} className="flex items-start gap-2">
+                    <div className="w-4 h-4 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <i className="ri-arrow-right-line text-xs" style={{ color: "var(--color-learn)" }} />
+                    </div>
+                    <p className="text-xs text-ink-muted leading-relaxed">{note}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+        <AskCommunityShortcut sectionLabel="Build Guide" tag="Van" />
+        <SectionFeedback page="electrical-deep-dive" sectionId="ch-design" sectionLabel="System Design & Build Guide" theme="light" />
+        <SectionNotes page="electrical-deep-dive" pageLabel="Electrical Deep Dive" sectionId="ch-design" sectionLabel="System Design & Build Guide" theme="light" />
+      </section>
+
+      {/* ── COMMON MISTAKES ── */}
+      <section id="common-mistakes" className="py-10 border-b border-surface-border">
+        <div className="flex items-center gap-4 mb-3">
+          <div className="w-12 h-12 flex items-center justify-center rounded-2xl flex-shrink-0 bg-[color-mix(in_srgb,var(--color-danger)_5%,transparent)] border border-[color-mix(in_srgb,var(--color-danger)_20%,transparent)]">
+            <i className="ri-error-warning-line text-[var(--color-danger)] text-xl" />
+          </div>
+          <div>
+            <span className="text-[var(--color-danger)] text-xs font-bold uppercase tracking-widest">Advanced Pitfalls</span>
+            <h2 className="text-2xl font-black text-ink mt-1">Common Technical Mistakes</h2>
+          </div>
+        </div>
+        <p className="text-ink-muted text-sm leading-relaxed mb-8 max-w-2xl">These are the mistakes that experienced members still make — and that beginners make constantly. Several of them are fire hazards. Read every one.</p>
+        <div className="space-y-3">
+          {DEEP_DIVE_MISTAKES.map((m) => {
+            const isOpen = expandedMistake === m.id;
+            const cfg = m.severity === "danger"
+              ? { bg: "bg-[color-mix(in_srgb,var(--color-danger)_5%,transparent)]", border: "border-[color-mix(in_srgb,var(--color-danger)_20%,transparent)]", badge: "bg-[color-mix(in_srgb,var(--color-danger)_5%,transparent)] text-[var(--color-danger)] border-[color-mix(in_srgb,var(--color-danger)_20%,transparent)]", label: "Fire / Safety Hazard" }
+              : m.severity === "warning"
+              ? { bg: "bg-[color-mix(in_srgb,var(--color-warning)_5%,transparent)]", border: "border-[color-mix(in_srgb,var(--color-warning)_20%,transparent)]", badge: "bg-[color-mix(in_srgb,var(--color-warning)_5%,transparent)] text-[var(--color-warning)] border-[color-mix(in_srgb,var(--color-warning)_20%,transparent)]", label: "System Damage" }
+              : { bg: "bg-surface-subtle", border: "border-surface-border", badge: "bg-surface-subtle text-ink-muted border-surface-border", label: "Performance / Accuracy" };
+            return (
+              <div key={m.id} className={`${cfg.bg} border ${cfg.border} rounded-xl overflow-hidden`}>
+                <button onClick={() => setExpandedMistake(isOpen ? null : m.id)} className="w-full flex items-start gap-4 px-5 py-4 text-left cursor-pointer transition-colors">
+                  <div className={`w-8 h-8 flex items-center justify-center rounded-xl flex-shrink-0 mt-0.5 ${cfg.bg} border ${cfg.border}`}>
+                    <i className={`${m.icon} text-sm ${cfg.badge.split(" ")[1]}`} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${cfg.badge} inline-block mb-1`}>{cfg.label}</span>
+                    <p className="text-sm font-bold text-ink">{m.title}</p>
+                    <p className="text-xs mt-0.5 text-ink-muted leading-relaxed">{m.short}</p>
+                  </div>
+                  <div className="w-5 h-5 flex items-center justify-center flex-shrink-0 mt-1">
+                    <i className={`text-sm text-ink-faint ${isOpen ? "ri-arrow-up-s-line" : "ri-arrow-down-s-line"}`} />
+                  </div>
+                </button>
+                {isOpen && (
+                  <div className="px-5 pb-5 border-t border-surface-border">
+                    <p className="text-sm text-ink-muted leading-relaxed pt-4 mb-4">{m.detail}</p>
+                    <div className="flex items-start gap-3 bg-[color-mix(in_srgb,var(--color-success)_5%,transparent)] border border-[color-mix(in_srgb,var(--color-success)_20%,transparent)] rounded-xl p-4">
+                      <div className="w-7 h-7 flex items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--color-success)_20%,transparent)] flex-shrink-0">
+                        <i className="ri-check-line text-[var(--color-success)] text-xs" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-[var(--color-success)] mb-1">The Fix</p>
+                        <p className="text-xs text-[var(--color-success)] leading-relaxed">{m.fix}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <AskCommunityShortcut sectionLabel="Common Mistakes" tag="Troubleshooting" />
+        <SectionFeedback page="electrical-deep-dive" sectionId="common-mistakes" sectionLabel="Common Technical Mistakes" theme="light" />
+        <SectionNotes page="electrical-deep-dive" pageLabel="Electrical Deep Dive" sectionId="common-mistakes" sectionLabel="Common Technical Mistakes" theme="light" />
+      </section>
+
+      {/* ── Bottom CTA ── */}
+      <div className="mt-10 rounded-xl p-6 flex flex-col md:flex-row items-start md:items-center gap-5 border" style={{ background: "var(--color-learn-10)", borderColor: "var(--color-learn-20)" }}>
+        <div className="w-12 h-12 flex items-center justify-center rounded-xl flex-shrink-0" style={{ background: "var(--color-learn-20)" }}>
+          <i className="ri-seedling-line text-xl" style={{ color: "var(--color-learn)" }} />
+        </div>
+        <div className="flex-1">
+          <p className="text-base font-bold mb-1 text-ink">Ready to design your system?</p>
+          <p className="text-sm text-ink-muted leading-relaxed">Use our guided Setup Wizard to size your complete system — panels, battery, controller, and cables.</p>
+        </div>
+        <Link to="/rigs" className="flex items-center gap-2 text-white text-sm font-semibold px-5 py-2.5 rounded-full transition-opacity hover:opacity-80 cursor-pointer whitespace-nowrap flex-shrink-0" style={{ background: "var(--color-learn)" }}>
+          Open Setup Guide <i className="ri-arrow-right-line" />
+        </Link>
+      </div>
+    </div>
+  );
+}

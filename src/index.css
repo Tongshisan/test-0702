@@ -1,0 +1,2986 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes intentPulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-build) 0%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-build) 25%, transparent); }
+}
+
+@keyframes chevronBounce {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes heroEnter {
+  from { opacity: 0; transform: scale(1.04); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.animate-hero-enter {
+  animation: heroEnter 0.7s ease-out forwards;
+}
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40%            { transform: translateY(-5px); opacity: 1; }
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Splash reveal — hero content animates up after splash fades ── */
+@keyframes splashRevealUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes splashRevealDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Applied to <body> by SplashScreen when it fades out */
+body.splash-reveal #hero .relative.z-20 {
+  animation: splashRevealUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+body.splash-reveal nav {
+  animation: splashRevealDown 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+}
+
+@layer base {
+  html {
+    font-size: 14px;
+  }
+
+  body {
+    font-family: 'Space Grotesk', 'Raleway', system-ui, -apple-system, sans-serif;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Mobile tab bar offset — hero uses this to avoid being clipped */
+  /* Safe-area offset — applied by SafeAreaHelper on iOS devices */
+  :root {
+    --safe-area-bottom: 0px;
+    --tab-bar-h: 0px;
+    /* ── Dashboard semantic tokens (light mode) ── */
+    --dash-card-bg: var(--color-card);
+    --dash-border:  rgba(0,0,0,0.08);
+    --dash-text:    var(--color-ink);
+    --dash-muted:   var(--color-ink-muted);
+    --dash-subtle:  var(--color-ink-faint);
+
+    /* ── Design System Tokens ── */
+    --color-ink:        #1c1c1c;
+    --color-ink-muted:  #6e6e6e;
+    --color-ink-faint:  #9e9e9e;
+    --color-surface:    #f8f7f4;
+    --color-surface-alt:#fafaf8;
+    --color-surface-subtle: #f5f3ee;
+    --color-surface-muted:#f0ece4;
+    --color-surface-border: #e8e5df;
+    --color-card:       #ffffff;
+    --color-border:     #e0dbd0;
+    --color-border-light:#e8e5df;
+    --color-danger:     #a04040; /* overridden by applyPalette() at runtime — earthy brick red */
+    --color-warning:    #9a6c20; /* overridden by applyPalette() at runtime — earthy amber */
+    --color-success:    #4a8a4a; /* overridden by applyPalette() at runtime */
+    --color-leaf:       #4a8a4a; /* same green as success — used for brand filter UI */
+    --color-learn:      #2d6a4f;
+    --color-build:      #c8860a;
+    --color-build-20:   rgba(200,134,10,0.20);
+    --color-dc:         #2d8a6f;
+    --color-ac:         #c8860a;
+    --color-community:  #b85c38;
+
+    /* ── Off-Grid Green Palette ── */
+    --color-forest:       #1c2b1e;
+    --color-sage:         #6b7c6e;
+    --color-cream:        #f0ece4;
+
+    /* ── Watt panel theme ── */
+    --color-watt-bg:      #ffffff;
+    --color-watt-surface: #f8f7f4;
+    --color-watt-border:  #e8e5df;
+    --color-watt-muted:   #9e9e9e;
+
+    /* ── Season palette — shared across load wizard, load page, rig hub ──
+     *
+     * Northern hemisphere defaults (Jun-Aug = summer = warm amber)
+     * Southern hemisphere variant applied via [data-hemisphere="south"]
+     *
+     * Semantic role tokens (hemisphere-agnostic, always correct color):
+     *   --color-season-warm      = the warm/amber season (NH summer | SH summer)
+     *   --color-season-cold      = the cold/blue season  (NH winter | SH winter)
+     *   --color-season-shoulder1 = spring-like shoulder season
+     *   --color-season-shoulder2 = autumn-like shoulder season
+     */
+    /* Season colors — overridden at runtime by applyPalette() via getSeasonColors()
+     * These CSS defaults match the "earthy" palette's explicit season colors */
+    --color-season-summer:       #c8860a;  /* warm golden amber — earthy summer */
+    --color-season-summer-light: rgba(200,134,10,0.10);
+    --color-season-summer-border:rgba(200,134,10,0.30);
+    --color-season-autumn:       #a07830;  /* warm ochre — earthy autumn */
+    --color-season-autumn-light: rgba(160,120,48,0.10);
+    --color-season-autumn-border:rgba(160,120,48,0.30);
+    --color-season-winter:       #6a7a6a;  /* muted sage-grey — earthy winter */
+    --color-season-winter-light: rgba(106,122,106,0.10);
+    --color-season-winter-border:rgba(106,122,106,0.30);
+    --color-season-spring:       #5a8a5a;  /* fresh green — earthy spring */
+    --color-season-spring-light: rgba(90,138,90,0.10);
+    --color-season-spring-border:rgba(90,138,90,0.30);
+
+    /* Semantic aliases — always the warm/cold role regardless of hemisphere */
+    --color-season-warm:         var(--color-season-summer);
+    --color-season-warm-light:   var(--color-season-summer-light);
+    --color-season-warm-border:  var(--color-season-summer-border);
+    --color-season-cold:         var(--color-season-winter);
+    --color-season-cold-light:   var(--color-season-winter-light);
+    --color-season-cold-border:  var(--color-season-winter-border);
+
+    /* ── Day period palette ── */
+    --color-period-morning:   #e8a020;
+    --color-period-afternoon: #c8860a;
+    --color-period-evening:   #8a6a2a;
+    --color-period-night:     #4a5a6e;
+    --color-upgrade:    var(--color-success, #4a8a4a);
+    --color-travel:     #9c5d3c;
+    --color-community:  #b85c38;
+    --color-help:       #a67c52;
+    --color-info:       #5a7a6e;
+    --color-accent:     var(--color-learn);
+    --color-cool:       #5a7a6e;
+    --color-warm:       #a67c52;
+    /* ── Semantic aliases for common UI patterns ── */
+    --color-text-primary:   var(--color-ink);
+    --color-text-secondary: var(--color-ink-muted);
+    --color-text-tertiary:  var(--color-ink-faint);
+    --color-bg-page:        var(--color-surface);
+    --color-bg-card:        var(--color-card);
+    --color-bg-input:       var(--color-surface-alt);
+    --color-separator:      var(--color-surface-border);
+
+    /* ── Focus Ring ── */
+    --focus-ring-width: 2px;
+    --focus-ring-color: color-mix(in srgb, var(--color-learn) 50%, transparent);
+    --focus-ring-offset: 2px;
+
+    /* ── Animation Tokens ── */
+    --ease-porsche: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-micro: 150ms;
+    --duration-standard: 300ms;
+    --duration-emphasis: 500ms;
+
+    /* ── One Mind Design System ── */
+    /* Spacing: 8px base grid */
+    --space-0: 0px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+
+    /* Border Radius */
+    --radius-sm: 6px;   /* buttons, inputs, badges */
+    --radius-md: 8px;   /* cards, containers */
+    --radius-lg: 12px;  /* modals, panels */
+    --radius-xl: 16px;  /* hero cards, feature cards */
+    --radius-full: 9999px;
+
+    /* Typography Scale */
+    --text-xs: 10px;
+    --text-sm: 12px;
+    --text-base: 14px;
+    --text-md: 16px;
+    --text-lg: 18px;
+    --text-xl: 20px;
+    --text-2xl: 24px;
+    --text-3xl: 30px;
+
+    /* Shadows: unified, subtle */
+    --shadow-sm: 0 1px 2px rgba(28, 43, 30, 0.04);
+    --shadow-md: 0 4px 12px rgba(28, 43, 30, 0.06);
+    --shadow-lg: 0 8px 24px rgba(28, 43, 30, 0.08);
+    --shadow-xl: 0 16px 48px rgba(28, 43, 30, 0.10);
+
+    /* Z-index scale */
+    --z-dropdown: 100;
+    --z-sticky: 200;
+    --z-modal: 300;
+    --z-toast: 400;
+    --z-panel: 450;
+    --z-tooltip: 500;
+  }
+  @media (max-width: 767px) {
+    :root {
+      --tab-bar-h: calc(60px + var(--safe-area-bottom));
+    }
+  }
+
+  /* ── Global Focus Styles ── */
+  *:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: 6px;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Remove default browser focus where we handle it */
+  button:focus:not(:focus-visible),
+  a:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* ── Custom scrollbars — palette-aware, minimal ── */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-learn) 25%, transparent) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--color-learn) 25%, transparent);
+    border-radius: 999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--color-learn) 45%, transparent);
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* ── Print styles for Component Wizard Results ── */
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    font-size: 11pt !important;
+  }
+
+  header,
+  nav,
+  footer,
+  .print\:hidden,
+  [class*="fixed"],
+  [class*="sticky"] {
+    display: none !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-break-before { page-break-before: always; }
+  .print-break-avoid  { page-break-inside: avoid; }
+
+  .bg-\[\#111\],
+  .bg-\[\#1a1a1a\],
+  .bg-\[\#141414\],
+  .bg-black\/30,
+  .bg-black\/40 {
+    background: #f8f8f8 !important;
+    border-color: #ddd !important;
+  }
+
+  .text-white { color: #111 !important; }
+  .text-white\/70, .text-white\/60, .text-white\/50 { color: #444 !important; }
+  .text-white\/40, .text-white\/35, .text-white\/30 { color: #666 !important; }
+  .text-white\/25, .text-white\/20 { color: #888 !important; }
+
+  .text-\[\#f97316\] { color: #ea580c !important; }
+  .text-emerald-400  { color: #059669 !important; }
+  .text-yellow-400   { color: #d97706 !important; }
+  .text-amber-400    { color: #d97706 !important; }
+  .text-red-400      { color: #dc2626 !important; }
+
+  .border-white\/10,
+  .border-white\/8,
+  .border-white\/15 {
+    border-color: #ddd !important;
+  }
+
+  #wizard-results-print {
+    padding: 16pt !important;
+  }
+}
+
+/* ── Scroll reveal animations ─────────────────────────────────────────────── */
+@keyframes revealFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes revealFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+.reveal-visible {
+  animation: revealFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.reveal-fade-hidden {
+  opacity: 0;
+}
+
+.reveal-fade-visible {
+  animation: revealFadeIn 0.7s ease forwards;
+}
+
+/* Stagger delays for child elements */
+.reveal-delay-1 { animation-delay: 0.08s; }
+.reveal-delay-2 { animation-delay: 0.16s; }
+.reveal-delay-3 { animation-delay: 0.24s; }
+.reveal-delay-4 { animation-delay: 0.32s; }
+.reveal-delay-5 { animation-delay: 0.40s; }
+
+/* ── Respect prefers-reduced-motion globally ─────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal-hidden,
+  .reveal-fade-hidden {
+    opacity: 1;
+    transform: none;
+  }
+
+  body.splash-reveal #hero .relative.z-20,
+  body.splash-reveal nav {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Custom range input (SOC slider) ── */
+input[type="range"].soc-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].soc-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--soc-color, var(--color-learn));
+  cursor: pointer;
+  border: 2px solid var(--color-card);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].soc-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+input[type="range"].soc-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--soc-color, var(--color-learn));
+  cursor: pointer;
+  border: 2px solid var(--color-card);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+
+input[type="range"].soc-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+}
+
+/* ── Southern hemisphere season override — applied via [data-hemisphere="south"] on <html> or <body> ──
+ *
+ * In the southern hemisphere the calendar months are flipped:
+ *   Summer = Dec-Feb  → warm amber (same color, different months)
+ *   Winter = Jun-Aug  → cold blue  (same color, different months)
+ *   Autumn = Mar-May  → burnt sienna
+ *   Spring = Sep-Nov  → sage green
+ *
+ * The named tokens (--color-season-summer etc.) keep their warm/cold
+ * semantic meaning in BOTH hemispheres because the DISPLAY label changes
+ * along with the month range in the UI code. So no token rename is needed.
+ *
+ * This block provides a subtle hue shift to distinguish the palette,
+ * making southern-hemisphere summer feel warmer/brighter and winter
+ * feel colder/darker than the northern defaults.
+ */
+[data-hemisphere="south"] {
+  /* Southern hemisphere: same warm/cool semantic roles, calendar months are flipped.
+   * The actual season COLOR values come from getSeasonColors() via applyPalette()
+   * and are set as --color-season-* CSS variables directly. This block provides a
+   * subtle luminosity boost to distinguish SH summer (Dec-Feb) from NH summer (Jun-Aug)
+   * by pushing the already-set palette color slightly warmer/cooler via filter.
+   * applyPalette() runs first and always wins on the base values. */
+
+  /* SH summer (Dec-Feb) is pushed warmer/brighter via filter */
+  --season-south-summer-boost: brightness(1.06) saturate(1.1);
+
+  /* Semantic aliases — same roles regardless of hemisphere */
+  --color-season-warm:         var(--color-season-summer);
+  --color-season-warm-light:   var(--color-season-summer-light);
+  --color-season-warm-border:  var(--color-season-summer-border);
+  --color-season-cold:         var(--color-season-winter);
+  --color-season-cold-light:   var(--color-season-winter-light);
+  --color-season-cold-border:  var(--color-season-winter-border);
+}
+
+/* ── Dark mode — applied via [data-theme="dark"] on <html> ── */
+[data-theme="dark"] {
+  /* Dashboard tokens — dark mode overrides */
+  --dash-card-bg: color-mix(in srgb, var(--color-learn) 8%, #0f1a10);
+  --dash-border:  rgba(255,255,255,0.08);
+  --dash-text:    var(--color-ink);
+  --dash-muted:   var(--color-ink-muted);
+  --dash-subtle:  var(--color-ink-faint);
+
+  /* ── Off-Grid Green Palette — dark mode ── */
+  --color-forest:       #e8f0e9;
+  --color-sage:         #8a9a8d;
+  --color-cream:        #1a2b1c;
+}
+
+[data-theme="dark"] body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+[data-theme="dark"] .bg-white,
+[data-theme="dark"] [style*="background: #ffffff"],
+[data-theme="dark"] [style*="background: \"#ffffff\""] {
+  background: var(--dash-card-bg) !important;
+}
+
+[data-theme="dark"] [style*="background: rgba(0,0,0,0.02)"],
+[data-theme="dark"] [style*="background: rgba(0,0,0,0.03)"],
+[data-theme="dark"] [style*="background: rgba(0,0,0,0.04)"],
+[data-theme="dark"] [style*="background: rgba(0,0,0,0.05)"] {
+  background: rgba(255,255,255,0.04) !important;
+}
+
+[data-theme="dark"] [style*="borderColor: \"rgba(0,0,0,0.08)\""],
+[data-theme="dark"] [style*="borderColor: rgba(0,0,0,0.06)"],
+[data-theme="dark"] [style*="borderColor: rgba(0,0,0,0.08)"] {
+  border-color: rgba(255,255,255,0.08) !important;
+}
+
+[data-theme="dark"] [style*="color: \"#1c2b1e\""],
+[data-theme="dark"] [style*="color: #1c2b1e"] {
+  color: #e8f0e9 !important;
+}
+
+[data-theme="dark"] [style*="color: \"#6b7c6e\""],
+[data-theme="dark"] [style*="color: #6b7c6e"] {
+  color: #9ab09d !important;
+}
+
+[data-theme="dark"] [style*="color: \"#a0b0a4\""],
+[data-theme="dark"] [style*="color: #a0b0a4"] {
+  color: #6b8070 !important;
+}
+
+[data-theme="dark"] input[type="range"].soc-slider {
+  background: color-mix(in srgb, var(--color-learn) 15%, #0f1a10);
+}
+
+[data-theme="dark"] .skeleton-shimmer {
+  background: linear-gradient(
+    105deg,
+    var(--dash-card-bg) 0%,
+    color-mix(in srgb, var(--color-learn) 12%, var(--dash-card-bg)) 35%,
+    color-mix(in srgb, var(--color-learn) 18%, var(--dash-card-bg)) 50%,
+    color-mix(in srgb, var(--color-learn) 12%, var(--dash-card-bg)) 65%,
+    var(--dash-card-bg) 100%
+  );
+  background-size: 200% 100%;
+}
+
+/* ── Guest Gallery Entrance Animations ── */
+@keyframes cardEntrance {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cardEntranceStagger {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes metricPop {
+  from { opacity: 0; transform: scale(0.85); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes healthPulse {
+  0%, 100% { box-shadow: 0 0 0 0 var(--color-success-20, rgba(74, 138, 74, 0.25)); }
+  50%      { box-shadow: 0 0 0 8px transparent; }
+}
+
+@keyframes healthPulseOrange {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-warning) 25%, transparent); }
+  50%      { box-shadow: 0 0 0 8px transparent; }
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+
+@keyframes shimmerSlide {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes activityDot {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.3); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fadeScaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes numberRoll {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Entrance animation classes */
+.gallery-card-enter {
+  animation: cardEntrance 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  opacity: 0;
+}
+
+.gallery-card-enter-stagger-1 { animation-delay: 0.08s; }
+.gallery-card-enter-stagger-2 { animation-delay: 0.16s; }
+.gallery-card-enter-stagger-3 { animation-delay: 0.24s; }
+.gallery-card-enter-stagger-4 { animation-delay: 0.32s; }
+.gallery-card-enter-stagger-5 { animation-delay: 0.40s; }
+.gallery-card-enter-stagger-6 { animation-delay: 0.48s; }
+
+.metric-pop {
+  animation: metricPop 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.health-pulse-green {
+  animation: healthPulse 2.5s ease-in-out infinite;
+}
+
+.health-pulse-orange {
+  animation: healthPulseOrange 2.5s ease-in-out infinite;
+}
+
+.gentle-float {
+  animation: gentleFloat 3s ease-in-out infinite;
+}
+
+.activity-dot {
+  animation: activityDot 2s ease-in-out infinite;
+}
+
+.slide-in-right {
+  animation: slideInRight 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fade-scale-in {
+  animation: fadeScaleIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.number-roll {
+  animation: numberRoll 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Hover lift effect for cards */
+.card-hover-lift {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+.card-hover-lift:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--color-learn) 30%, var(--color-border));
+}
+
+/* ── Stat card hover lift (HeroShell) ── */
+.stat-card-hover {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.stat-card-hover:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--color-learn) 25%, var(--color-surface-border));
+  box-shadow: var(--shadow-lg);
+}
+
+/* Spec tooltip on hover */
+.card-spec-tooltip {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+.card-hover-lift:hover .card-spec-tooltip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Card entrance animation for glassmorphism cards ── */
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ── Flow particle animation for power diagram ── */
+@keyframes flowParticle {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 0.8;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+.animate-flow {
+  animation: flowParticle 1.5s ease-in-out infinite;
+}
+
+/* ── Celebration burst animation ── */
+@keyframes celebrate {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+      calc((random() - 0.5) * 300px),
+      calc((random() - 0.5) * 300px + 100px)
+    ) rotate(720deg) scale(0);
+  }
+}
+
+/* Use a deterministic animation since random() isn't supported */
+@keyframes celebrateUp {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate(-80px, -120px) rotate(540deg) scale(0); }
+}
+@keyframes celebrateDown {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate(60px, 100px) rotate(-360deg) scale(0); }
+}
+@keyframes celebrateLeft {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate(-100px, 40px) rotate(720deg) scale(0); }
+}
+@keyframes celebrateRight {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate(90px, -60px) rotate(-540deg) scale(0); }
+}
+
+.animate-celebrate {
+  animation: celebrateUp 1.2s ease-out forwards;
+}
+.animate-celebrate:nth-child(4n+1) {
+  animation-name: celebrateDown;
+}
+.animate-celebrate:nth-child(4n+2) {
+  animation-name: celebrateLeft;
+}
+.animate-celebrate:nth-child(4n+3) {
+  animation-name: celebrateRight;
+}
+
+/* ── Skeleton shimmer ── */
+@keyframes voiceBar {
+  0% { transform: scaleY(0.4); opacity: 0.6; }
+  100% { transform: scaleY(1.2); opacity: 1; }
+}
+
+@keyframes wordFadeIn {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.word-stream span {
+  display: inline;
+  animation: wordFadeIn 0.15s ease-out forwards;
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    105deg,
+    var(--color-surface-muted) 0%,
+    var(--color-surface-subtle) 35%,
+    var(--color-surface) 50%,
+    var(--color-surface-subtle) 65%,
+    var(--color-surface-muted) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  border-radius: 8px;
+}
+
+/* ── Global Micro-interactions (Path C) ── */
+/* Press feedback — all buttons get subtle scale on active */
+button:active:not(:disabled),
+a:active:not(:disabled) {
+  transform: scale(0.97);
+  transition: transform var(--duration-micro) var(--ease-porsche);
+}
+
+/* Hover lift — cards and interactive containers */
+.card-hover-lift {
+  transition: transform var(--duration-standard) var(--ease-porsche),
+              border-color var(--duration-standard) ease,
+              box-shadow var(--duration-standard) ease;
+}
+
+.card-hover-lift:hover {
+  transform: translateY(-3px);
+}
+
+/* Smooth focus transitions */
+button,
+a,
+input,
+select,
+textarea {
+  transition: outline var(--duration-micro) ease,
+              outline-offset var(--duration-micro) ease,
+              border-color var(--duration-micro) ease,
+              background-color var(--duration-micro) ease;
+}
+
+/* Button press ripple effect simulation */
+.btn-press {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-press::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--duration-micro) ease;
+  pointer-events: none;
+}
+
+.btn-press:active::after {
+  opacity: 0.08;
+}
+
+/* Staggered entrance for lists */
+.stagger-children > * {
+  animation: fadeSlideIn 0.4s var(--ease-porsche) both;
+}
+
+.stagger-children > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger-children > *:nth-child(2) { animation-delay: 0.1s; }
+.stagger-children > *:nth-child(3) { animation-delay: 0.15s; }
+.stagger-children > *:nth-child(4) { animation-delay: 0.2s; }
+.stagger-children > *:nth-child(5) { animation-delay: 0.25s; }
+.stagger-children > *:nth-child(6) { animation-delay: 0.3s; }
+
+/* Smooth page transitions */
+.page-enter {
+  animation: fadeSlideIn 0.3s var(--ease-porsche) both;
+}
+
+/* Tab underline animation */
+.tab-underline {
+  position: relative;
+}
+
+.tab-underline::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: currentColor;
+  transition: width var(--duration-standard) var(--ease-porsche),
+              left var(--duration-standard) var(--ease-porsche);
+}
+
+.tab-underline:hover::after,
+.tab-underline[data-active="true"]::after {
+  width: 100%;
+  left: 0;
+}
+
+/* Badge pulse for urgent items */
+.badge-pulse {
+  animation: badgePulse 2s ease-in-out infinite;
+}
+
+@keyframes badgePulse {
+  0%, 100% { box-shadow: 0 0 0 0 currentColor; }
+  50% { box-shadow: 0 0 0 4px transparent; }
+}
+
+/* Smooth scrollbar for all containers */
+.smooth-scroll {
+  scroll-behavior: smooth;
+}
+
+/* Image hover zoom (contained) */
+.img-hover-zoom {
+  overflow: hidden;
+}
+
+.img-hover-zoom img {
+  transition: transform var(--duration-emphasis) var(--ease-porsche);
+}
+
+.img-hover-zoom:hover img {
+  transform: scale(1.05);
+}
+
+/* Link underline animation */
+.link-underline {
+  position: relative;
+  text-decoration: none;
+}
+
+.link-underline::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: currentColor;
+  transition: width var(--duration-standard) var(--ease-porsche);
+}
+
+.link-underline:hover::after {
+  width: 100%;
+}
+
+/* Toast slide in */
+.toast-enter {
+  animation: toastSlideIn 0.4s var(--ease-porsche) both;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ── Modal entrance — unified across all rig modals ── */
+@keyframes modalEnter {
+  from { opacity: 0; transform: scale(0.97) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Modal backdrop fade */
+.modal-backdrop {
+  animation: backdropFade 0.2s ease both;
+}
+
+@keyframes backdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Modal content scale in */
+.modal-content {
+  animation: modalScaleIn 0.3s var(--ease-porsche) both;
+}
+
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Dropdown menu slide */
+.dropdown-menu {
+  animation: dropdownSlide 0.2s var(--ease-porsche) both;
+  transform-origin: top center;
+}
+
+@keyframes dropdownSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Tooltip fade */
+.tooltip-fade {
+  animation: tooltipFade 0.15s ease both;
+}
+
+@keyframes tooltipFade {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Progress bar smooth fill */
+.progress-smooth {
+  transition: width 0.6s var(--ease-porsche);
+}
+
+/* Number count up */
+.count-up {
+  animation: countUp 0.5s var(--ease-porsche) both;
+}
+
+@keyframes countUp {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Card stack hover — siblings get pushed */
+.card-stack-hover:hover ~ .card-stack-hover,
+.card-stack-hover:has(~ .card-stack-hover:hover) {
+  transform: translateX(4px);
+  transition: transform var(--duration-standard) var(--ease-porsche);
+}
+
+/* Shimmer for loading states */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-muted) 25%,
+    var(--color-surface-alt) 50%,
+    var(--color-surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* Ring animation for live indicators */
+.live-ring {
+  animation: liveRing 2s ease-in-out infinite;
+}
+
+@keyframes liveRing {
+  0%, 100% {
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  50% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+/* ── 5 Micro-Animations (Rolls Royce finish) ── */
+
+/* 1. Section entrance — fade up with stagger */
+@keyframes microFadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up {
+  animation: microFadeUp 0.5s var(--ease-porsche) both;
+}
+.animate-fade-up-delay-1 { animation-delay: 0.06s; }
+.animate-fade-up-delay-2 { animation-delay: 0.12s; }
+.animate-fade-up-delay-3 { animation-delay: 0.18s; }
+.animate-fade-up-delay-4 { animation-delay: 0.24s; }
+.animate-fade-up-delay-5 { animation-delay: 0.30s; }
+
+/* 2. Card hover glow — subtle brand border glow */
+.animate-glow-hover {
+  transition: border-color 0.3s var(--ease-porsche), box-shadow 0.3s var(--ease-porsche);
+}
+.animate-glow-hover:hover {
+  border-color: color-mix(in srgb, var(--color-learn) 35%, var(--color-border-light));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-learn) 8%, transparent);
+}
+
+/* 3. Button press — tactile scale feedback */
+.animate-press {
+  transition: transform var(--duration-micro) var(--ease-porsche), box-shadow var(--duration-micro) ease;
+}
+.animate-press:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* 4. Tab crossfade — content panels */
+@keyframes tabCrossfadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-tab-crossfade {
+  animation: tabCrossfadeIn 0.35s var(--ease-porsche) both;
+}
+
+/* 5. Number pop — subtle bounce on value change */
+@keyframes microNumberPop {
+  0%   { opacity: 0; transform: translateY(6px) scale(0.92); }
+  60%  { opacity: 1; transform: translateY(-2px) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-number-pop {
+  animation: microNumberPop 0.45s var(--ease-porsche) both;
+}
+
+/* ── One Mind Design System — Unified Utility Classes ── */
+
+/* Spacing utilities using the 8px grid */
+.space-1 { gap: var(--space-1); }
+.space-2 { gap: var(--space-2); }
+.space-3 { gap: var(--space-3); }
+.space-4 { gap: var(--space-4); }
+.space-5 { gap: var(--space-5); }
+.space-6 { gap: var(--space-6); }
+
+/* Border radius enforcement */
+.radius-sm { border-radius: var(--radius-sm); }
+.radius-md { border-radius: var(--radius-md); }
+.radius-lg { border-radius: var(--radius-lg); }
+.radius-xl { border-radius: var(--radius-xl); }
+
+/* Shadow utilities */
+.shadow-brand-sm { box-shadow: var(--shadow-sm); }
+.shadow-brand-md { box-shadow: var(--shadow-md); }
+.shadow-brand-lg { box-shadow: var(--shadow-lg); }
+.shadow-brand-xl { box-shadow: var(--shadow-xl); }
+
+/* Typography scale enforcement */
+.text-scale-xs { font-size: var(--text-xs); }
+.text-scale-sm { font-size: var(--text-sm); }
+.text-scale-base { font-size: var(--text-base); }
+.text-scale-md { font-size: var(--text-md); }
+.text-scale-lg { font-size: var(--text-lg); }
+
+/* One Mind card style — unified card appearance */
+.card-one-mind {
+  background: var(--color-card);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  transition: transform var(--duration-standard) var(--ease-porsche),
+              border-color var(--duration-standard) ease,
+              box-shadow var(--duration-standard) ease;
+}
+.card-one-mind:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--color-learn) 20%, var(--color-border-light));
+  box-shadow: var(--shadow-md);
+}
+
+/* One Mind button style */
+.btn-one-mind {
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: transform var(--duration-micro) var(--ease-porsche),
+              background-color var(--duration-micro) ease,
+              opacity var(--duration-micro) ease;
+}
+.btn-one-mind:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* One Mind input style */
+.input-one-mind {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  transition: border-color var(--duration-micro) ease,
+              box-shadow var(--duration-micro) ease;
+}
+.input-one-mind:focus {
+  border-color: var(--color-learn);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-learn) 12%, transparent);
+}
+
+/* One Mind section header */
+.section-header-one-mind {
+  font-size: var(--text-xs);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--color-ink-faint);
+}
+
+/* Smooth number counter */
+.count-up-smooth {
+  transition: all 0.6s var(--ease-porsche);
+}
+
+/* One Mind page container */
+.page-container-one-mind {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4);
+}
+@media (min-width: 768px) {
+  .page-container-one-mind {
+    padding: var(--space-6) var(--space-6);
+  }
+}
+
+/* ── Sound toggle indicator ── */
+.sound-enabled-indicator {
+  animation: soundPulse 2s ease-in-out infinite;
+}
+@keyframes soundPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+/* ── Predictive insight entrance ── */
+@keyframes predictiveSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+.predictive-enter {
+  animation: predictiveSlideIn 0.5s var(--ease-porsche) both;
+}
+
+/* ── Voice mode active ring ── */
+@keyframes voiceRing {
+  0% { box-shadow: 0 0 0 0 currentColor; }
+  50% { box-shadow: 0 0 0 6px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.voice-active-ring {
+  animation: voiceRing 1.5s ease-in-out infinite;
+}
+
+/* ── One Mind transition standard ── */
+.transition-one-mind {
+  transition: all var(--duration-standard) var(--ease-porsche);
+}
+
+/* ── Micro-interaction: press feedback on ALL interactive elements ── */
+.interactive-press:active {
+  transform: scale(0.98);
+}
+
+/* ── Stagger children with One Mind timing ── */
+.stagger-one-mind > * {
+  animation: fadeSlideIn 0.4s var(--ease-porsche) both;
+}
+.stagger-one-mind > *:nth-child(1) { animation-delay: 0.04s; }
+.stagger-one-mind > *:nth-child(2) { animation-delay: 0.08s; }
+.stagger-one-mind > *:nth-child(3) { animation-delay: 0.12s; }
+.stagger-one-mind > *:nth-child(4) { animation-delay: 0.16s; }
+.stagger-one-mind > *:nth-child(5) { animation-delay: 0.20s; }
+.stagger-one-mind > *:nth-child(6) { animation-delay: 0.24s; }
+
+/* ── Glass morphism unified ── */
+.glass-one-mind {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* ── Dark mode glass ── */
+[data-theme="dark"] .glass-one-mind {
+  background: rgba(26, 43, 28, 0.72);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+/* ── Mobile glass fallback — iOS Safari can crash on heavy backdrop-filter ── */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass-one-mind {
+    background: rgba(255, 255, 255, 0.92);
+  }
+  [data-theme="dark"] .glass-one-mind {
+    background: rgba(26, 43, 28, 0.92);
+  }
+}
+
+/* ── One Mind focus ring (enhanced) ── */
+.focus-one-mind:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-learn) 50%, transparent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── Loading shimmer (One Mind style) ── */
+.shimmer-one-mind {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-muted) 25%,
+    var(--color-surface-alt) 50%,
+    var(--color-surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius-md);
+}
+
+/* ── Badge unified styles ── */
+.badge-one-mind {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  line-height: 1.4;
+}
+
+/* ── Tab underline (One Mind) ── */
+.tab-underline-one-mind {
+  position: relative;
+}
+.tab-underline-one-mind::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: currentColor;
+  transition: width var(--duration-standard) var(--ease-porsche),
+              left var(--duration-standard) var(--ease-porsche);
+}
+.tab-underline-one-mind:hover::after,
+.tab-underline-one-mind[data-active="true"]::after {
+  width: 100%;
+  left: 0;
+}
+
+/* ── Toast unified ── */
+.toast-one-mind {
+  animation: toastSlideIn 0.4s var(--ease-porsche) both;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ── Modal unified ── */
+.modal-one-mind {
+  animation: modalScaleIn 0.3s var(--ease-porsche) both;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+}
+
+/* ── Dropdown unified ── */
+.dropdown-one-mind {
+  animation: dropdownSlide 0.2s var(--ease-porsche) both;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  transform-origin: top center;
+}
+
+/* ── Tooltip unified ── */
+.tooltip-one-mind {
+  animation: tooltipFade 0.15s ease both;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+}
+
+/* ── Progress bar unified ── */
+.progress-one-mind {
+  transition: width 0.6s var(--ease-porsche);
+  border-radius: var(--radius-full);
+}
+
+/* ── Image hover zoom (contained) ── */
+.img-zoom-one-mind {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+.img-zoom-one-mind img {
+  transition: transform var(--duration-emphasis) var(--ease-porsche);
+}
+.img-zoom-one-mind:hover img {
+  transform: scale(1.04);
+}
+
+/* ── Link underline animation ── */
+.link-one-mind {
+  position: relative;
+  text-decoration: none;
+}
+.link-one-mind::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: currentColor;
+  transition: width var(--duration-standard) var(--ease-porsche);
+}
+.link-one-mind:hover::after {
+  width: 100%;
+}
+
+/* ── Live indicator ring ── */
+.live-ring-one-mind {
+  animation: liveRing 2s ease-in-out infinite;
+}
+
+/* ── Card stack push effect ── */
+.card-stack-one-mind:hover ~ .card-stack-one-mind,
+.card-stack-one-mind:has(~ .card-stack-one-mind:hover) {
+  transform: translateX(3px);
+  transition: transform var(--duration-standard) var(--ease-porsche);
+}
+
+/* ── Number count up ── */
+.count-up-one-mind {
+  animation: countUp 0.5s var(--ease-porsche) both;
+}
+
+/* ── Page entrance ── */
+.page-enter-one-mind {
+  animation: fadeSlideIn 0.3s var(--ease-porsche) both;
+}
+
+/* ── Button press ripple ── */
+.btn-ripple-one-mind {
+  position: relative;
+  overflow: hidden;
+}
+.btn-ripple-one-mind::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--duration-micro) ease;
+  pointer-events: none;
+}
+.btn-ripple-one-mind:active::after {
+  opacity: 0.06;
+}
+
+/* ── Smooth scrollbar for all containers ── */
+.scroll-smooth-one-mind {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-learn) 20%, transparent) transparent;
+}
+.scroll-smooth-one-mind::-webkit-scrollbar {
+  width: 4px;
+}
+.scroll-smooth-one-mind::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-smooth-one-mind::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--color-learn) 20%, transparent);
+  border-radius: var(--radius-full);
+}
+
+/* ── Status colors unified ── */
+.status-success { color: var(--color-success); }
+.status-warning { color: var(--color-warning); }
+.status-error { color: var(--color-danger); }
+.status-info { color: var(--color-info, var(--color-cool)); }
+.status-neutral { color: var(--color-ink-muted); }
+
+.status-bg-success { background: var(--color-success-10); }
+.status-bg-warning { background: rgba(var(--color-warning-rgb, 249, 115, 22), 0.08); }
+.status-bg-error { background: rgba(var(--color-danger-rgb, 239, 68, 68), 0.08); }
+.status-bg-info { background: color-mix(in srgb, var(--color-info, var(--color-cool)) 8%, transparent); }
+
+/* ── Gradient text (brand) ── */
+.gradient-text-brand {
+  background: linear-gradient(135deg, var(--color-learn) 0%, var(--color-success) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Divider unified ── */
+.divider-one-mind {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-border-light), transparent);
+}
+
+/* ── Empty state unified ── */
+.empty-state-one-mind {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-10) var(--space-6);
+  text-align: center;
+}
+.empty-state-one-mind .icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  margin-bottom: var(--space-4);
+}
+.empty-state-one-mind .title {
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-ink);
+  margin-bottom: var(--space-2);
+}
+.empty-state-one-mind .message {
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+  max-width: 320px;
+}
+
+/* ── Skeleton loading (One Mind) ── */
+.skeleton-one-mind {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-muted) 25%,
+    var(--color-surface-alt) 50%,
+    var(--color-surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius-md);
+}
+
+/* ── Selection color (brand) ── */
+::selection {
+  background: color-mix(in srgb, var(--color-learn) 25%, transparent);
+  color: var(--color-ink);
+}
+
+/* ── One Mind form label ── */
+.label-one-mind {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-muted);
+  margin-bottom: var(--space-2);
+  display: block;
+}
+
+/* ── One Mind metric display ── */
+.metric-one-mind {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.metric-one-mind .value {
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  color: var(--color-ink);
+  line-height: 1.2;
+}
+.metric-one-mind .label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ── One Mind list item ── */
+.list-item-one-mind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-micro) ease;
+}
+.list-item-one-mind:hover {
+  background-color: var(--color-surface-alt);
+}
+
+/* ── One Mind avatar ── */
+.avatar-one-mind {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ── One Mind tag/chip ── */
+.chip-one-mind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* ── One Mind navigation item ── */
+.nav-item-one-mind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  transition: all var(--duration-micro) ease;
+  cursor: pointer;
+}
+.nav-item-one-mind:hover {
+  background-color: var(--color-surface-alt);
+  color: var(--color-ink);
+}
+.nav-item-one-mind.active {
+  background-color: color-mix(in srgb, var(--color-learn) 8%, transparent);
+  color: var(--color-learn);
+  border: 1px solid color-mix(in srgb, var(--color-learn) 20%, transparent);
+}
+
+/* ── One Mind hero section ── */
+.hero-one-mind {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero-one-mind .overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(28, 43, 30, 0.3) 0%, rgba(28, 43, 30, 0.5) 100%);
+}
+.hero-one-mind .content {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: var(--space-8);
+}
+
+/* ── One Mind data table ── */
+.table-one-mind {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table-one-mind th {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-faint);
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border-light);
+}
+.table-one-mind td {
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border-light);
+}
+.table-one-mind tr:hover td {
+  background-color: var(--color-surface-alt);
+}
+
+/* ── One Mind step indicator ── */
+.step-indicator-one-mind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.step-indicator-one-mind .step {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.step-indicator-one-mind .line {
+  flex: 1;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-light);
+}
+
+/* ── One Mind toggle switch ── */
+.toggle-one-mind {
+  width: 40px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  position: relative;
+  cursor: pointer;
+  transition: background-color var(--duration-standard) ease;
+  background: var(--color-border);
+}
+.toggle-one-mind.active {
+  background: var(--color-learn);
+}
+.toggle-one-mind .thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--color-card);
+  transition: transform var(--duration-standard) var(--ease-porsche);
+  box-shadow: var(--shadow-sm);
+}
+.toggle-one-mind.active .thumb {
+  transform: translateX(18px);
+}
+
+/* ── One Mind slider ── */
+.slider-one-mind {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-light);
+  outline: none;
+  cursor: pointer;
+}
+.slider-one-mind::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-learn);
+  cursor: pointer;
+  border: 2px solid var(--color-card);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-micro) ease;
+}
+.slider-one-mind::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+/* ── Autonomy range slider — rig profile ── */
+.slider-autonomy {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-light);
+  outline: none;
+  cursor: pointer;
+}
+.slider-autonomy::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(to right, var(--color-border-light) var(--slider-pct, 0%), var(--color-learn) var(--slider-pct, 0%));
+}
+.slider-autonomy::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-learn);
+  cursor: pointer;
+  border: 2px solid var(--color-card);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  transition: transform 0.15s ease;
+  margin-top: -6px;
+}
+.slider-autonomy::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+.slider-autonomy::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-learn);
+  cursor: pointer;
+  border: 2px solid var(--color-card);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+.slider-autonomy::-moz-range-track {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-light);
+}
+
+/* ── One Mind quote/callout ── */
+.callout-one-mind {
+  border-left: 3px solid var(--color-learn);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-alt);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+  font-style: italic;
+}
+
+/* ── One Mind code block ── */
+.code-one-mind {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: var(--text-xs);
+  background: var(--color-surface-muted);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  overflow-x: auto;
+}
+
+/* ── One Mind keyboard shortcut ── */
+.kbd-one-mind {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: var(--text-xs);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink-muted);
+  box-shadow: 0 1px 0 var(--color-border);
+}
+
+/* ── One Mind timeline ── */
+.timeline-one-mind {
+  position: relative;
+  padding-left: var(--space-6);
+}
+.timeline-one-mind::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-border-light);
+  border-radius: var(--radius-full);
+}
+.timeline-one-mind .item {
+  position: relative;
+  padding-bottom: var(--space-4);
+}
+.timeline-one-mind .item::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-learn);
+  border: 2px solid var(--color-card);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── One Mind stat card ── */
+.stat-card-one-mind {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-card);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  transition: all var(--duration-standard) var(--ease-porsche);
+}
+.stat-card-one-mind:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.stat-card-one-mind .value {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  color: var(--color-ink);
+}
+.stat-card-one-mind .label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.stat-card-one-mind .change {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* ── One Mind feature card (large) ── */
+.feature-card-one-mind {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+  border: 1px solid var(--color-border-light);
+  transition: all var(--duration-standard) var(--ease-porsche);
+}
+.feature-card-one-mind:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: color-mix(in srgb, var(--color-learn) 15%, var(--color-border-light));
+}
+.feature-card-one-mind .image {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+.feature-card-one-mind .image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-emphasis) var(--ease-porsche);
+}
+.feature-card-one-mind:hover .image img {
+  transform: scale(1.04);
+}
+.feature-card-one-mind .content {
+  padding: var(--space-5);
+}
+
+/* ── One Mind search input ── */
+.search-one-mind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-full);
+  transition: all var(--duration-micro) ease;
+}
+.search-one-mind:focus-within {
+  border-color: var(--color-learn);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-learn) 10%, transparent);
+  background: var(--color-card);
+}
+.search-one-mind input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+}
+.search-one-mind input::placeholder {
+  color: var(--color-ink-faint);
+}
+
+/* ── One Mind pagination ── */
+.pagination-one-mind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.pagination-one-mind button {
+  min-width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--duration-micro) ease;
+}
+.pagination-one-mind button:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-ink);
+}
+.pagination-one-mind button.active {
+  background: var(--color-learn);
+  color: var(--color-card);
+  border-color: var(--color-learn);
+}
+
+/* ── One Mind breadcrumb ── */
+.breadcrumb-one-mind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-ink-faint);
+}
+.breadcrumb-one-mind a {
+  color: var(--color-ink-muted);
+  transition: color var(--duration-micro) ease;
+}
+.breadcrumb-one-mind a:hover {
+  color: var(--color-learn);
+}
+.breadcrumb-one-mind .separator {
+  color: var(--color-border);
+}
+
+/* ── One Mind filter chip ── */
+.filter-chip-one-mind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--duration-micro) ease;
+  border: 1px solid var(--color-border-light);
+  background: transparent;
+  color: var(--color-ink-muted);
+}
+.filter-chip-one-mind:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-ink);
+}
+.filter-chip-one-mind.active {
+  background: var(--color-learn);
+  color: var(--color-card);
+  border-color: var(--color-learn);
+}
+
+/* ── One Mind alert banner ── */
+.alert-one-mind {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+.alert-one-mind .icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+/* ── One Mind loading spinner ── */
+.spinner-one-mind {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--color-border-light);
+  border-top-color: var(--color-learn);
+  border-radius: var(--radius-full);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── One Mind tooltip (CSS-only) ── */
+.tooltip-target-one-mind {
+  position: relative;
+}
+.tooltip-target-one-mind::before {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%) scale(0.95);
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-ink);
+  color: var(--color-card);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: all var(--duration-micro) ease;
+  z-index: var(--z-tooltip);
+}
+.tooltip-target-one-mind:hover::before {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* ── One Mind responsive helpers ── */
+@media (max-width: 767px) {
+  .hide-mobile { display: none !important; }
+  .page-container-one-mind {
+    padding: var(--space-3) var(--space-3);
+  }
+}
+@media (min-width: 768px) {
+  .hide-desktop { display: none !important; }
+}
+
+/* ── One Mind print styles ── */
+@media print {
+  .no-print { display: none !important; }
+  .page-container-one-mind {
+    max-width: 100%;
+    padding: 0;
+  }
+}
+
+/* ── Wizard step transition animations ──────────────────────────────────── */
+@keyframes wizardStepEnter {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes wizardStepExit {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to   { opacity: 0; transform: translateY(-16px) scale(0.98); }
+}
+
+.wizard-step-enter {
+  animation: wizardStepEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wizard-step-exit {
+  animation: wizardStepExit 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Stagger children within wizard steps */
+.wizard-stagger > * {
+  animation: microFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  opacity: 0;
+}
+.wizard-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+.wizard-stagger > *:nth-child(2) { animation-delay: 0.1s; }
+.wizard-stagger > *:nth-child(3) { animation-delay: 0.15s; }
+.wizard-stagger > *:nth-child(4) { animation-delay: 0.2s; }
+.wizard-stagger > *:nth-child(5) { animation-delay: 0.25s; }
+.wizard-stagger > *:nth-child(6) { animation-delay: 0.3s; }
+.wizard-stagger > *:nth-child(7) { animation-delay: 0.35s; }
+.wizard-stagger > *:nth-child(8) { animation-delay: 0.4s; }
+
+/* ── Premium image card hover ─────────────────────────────────────────────── */
+.img-card-zoom {
+  overflow: hidden;
+}
+.img-card-zoom img {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.img-card-zoom:hover img {
+  transform: scale(1.06);
+}
+
+/* ── Result celebration reveal ────────────────────────────────────────────── */
+@keyframes resultReveal {
+  0%   { opacity: 0; transform: translateY(30px) scale(0.95); }
+  40%  { opacity: 1; transform: translateY(-4px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.result-reveal {
+  animation: resultReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes metricSlideUp {
+  0%   { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.metric-reveal {
+  animation: metricSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.metric-reveal-delay-1 { animation-delay: 0.15s; }
+.metric-reveal-delay-2 { animation-delay: 0.3s; }
+.metric-reveal-delay-3 { animation-delay: 0.45s; }
+
+/* ── Power gauge visual ─────────────────────────────────────────────────── */
+@keyframes gaugeFill {
+  0%   { width: 0%; }
+  100% { width: var(--gauge-target); }
+}
+.power-gauge-fill {
+  animation: gaugeFill 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── Pulse ring for selected items ──────────────────────────────────────── */
+@keyframes selectedPulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-learn) 30%, transparent); }
+  50%      { box-shadow: 0 0 0 6px transparent; }
+}
+.selected-pulse {
+  animation: selectedPulse 2s ease-in-out infinite;
+}
+
+/* ── Step progress bar cinematic ──────────────────────────────────────────── */
+@keyframes progressFill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.progress-cinematic {
+  transform-origin: left;
+  animation: progressFill 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── Smooth background transition ─────────────────────────────────────────── */
+@keyframes bgFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.bg-fade-in {
+  animation: bgFadeIn 0.8s ease both;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   AWWWARDS-GRADE WIZARD ANIMATIONS
+   The finishing touches that separate "really nice" from "won Awwwards"
+   ═════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Sparkle burst on selection ── */
+@keyframes sparkleBurst {
+  0%   { transform: scale(0) rotate(0deg); opacity: 1; }
+  50%  { transform: scale(1.2) rotate(180deg); opacity: 0.8; }
+  100% { transform: scale(0) rotate(360deg); opacity: 0; }
+}
+.sparkle-burst {
+  animation: sparkleBurst 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ── 2. Seal stamp slam for result reveal ── */
+@keyframes sealSlam {
+  0%   { transform: scale(3) rotate(-15deg); opacity: 0; }
+  40%  { transform: scale(0.9) rotate(3deg); opacity: 1; }
+  60%  { transform: scale(1.05) rotate(-2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.seal-slam {
+  animation: sealSlam 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── 3. Ambient shimmer on gauge bar ── */
+@keyframes gaugeShimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+.gauge-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--gauge-base) 0%,
+    var(--gauge-highlight) 25%,
+    var(--gauge-base) 50%,
+    var(--gauge-highlight) 75%,
+    var(--gauge-base) 100%
+  );
+  background-size: 200% 100%;
+  animation: gaugeShimmer 2s ease-in-out infinite;
+}
+
+/* ── 4. Power surge flash when gauge tier changes ── */
+@keyframes powerSurge {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-build) 50%, transparent); }
+  50%  { box-shadow: 0 0 0 16px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.power-surge {
+  animation: powerSurge 0.7s ease-out both;
+}
+
+/* ── 5. Step background crossfade ── */
+@keyframes bgCrossfadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes bgCrossfadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+.bg-crossfade-in {
+  animation: bgCrossfadeIn 0.8s ease both;
+}
+.bg-crossfade-out {
+  animation: bgCrossfadeOut 0.4s ease both;
+}
+
+/* ── 6. Card selection flash ring ── */
+@keyframes selectionFlash {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-build) 60%, transparent); }
+  60%  { box-shadow: 0 0 0 16px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.selection-flash {
+  animation: selectionFlash 0.6s ease-out both;
+}
+
+/* ── Help tab pulse — fires once on first visit ── */
+@keyframes helpPulse {
+  0%   { transform: translateX(0) scaleY(1); box-shadow: none; }
+  15%  { transform: translateX(-8px) scaleY(1.05); box-shadow: -4px 0 20px rgba(0,0,0,0.12); }
+  35%  { transform: translateX(-4px) scaleY(1.02); }
+  55%  { transform: translateX(-6px) scaleY(1.04); }
+  75%  { transform: translateX(-2px) scaleY(1.01); }
+  100% { transform: translateX(0) scaleY(1); box-shadow: none; }
+}
+@keyframes helpPulseMobile {
+  0%   { transform: scale(1); }
+  20%  { transform: scale(1.18); }
+  40%  { transform: scale(0.96); }
+  60%  { transform: scale(1.1); }
+  80%  { transform: scale(0.98); }
+  100% { transform: scale(1); }
+}
+.animate-help-pulse {
+  animation: helpPulse 1.4s ease-in-out 0.3s 2 both;
+}
+.animate-help-pulse-mobile {
+  animation: helpPulseMobile 1.2s ease-in-out 0.3s 2 both;
+}
+
+/* ── 7. Scroll indicator bounce ── */
+@keyframes scrollBounce {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50%      { transform: translateY(6px); opacity: 1; }
+}
+.scroll-bounce {
+  animation: scrollBounce 2s ease-in-out infinite;
+}
+
+/* ── 8. Typing cursor blink for step titles ── */
+@keyframes cursorBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+.cursor-blink::after {
+  content: "|";
+  animation: cursorBlink 1s step-end infinite;
+  margin-left: 2px;
+  font-weight: 300;
+}
+
+/* ── 9. Floating particles for result step ── */
+@keyframes floatParticle {
+  0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0.6; }
+  25%  { transform: translateY(-20px) translateX(10px) scale(0.8); opacity: 0.3; }
+  50%  { transform: translateY(-10px) translateX(-5px) scale(1.1); opacity: 0.5; }
+  75%  { transform: translateY(-30px) translateX(15px) scale(0.7); opacity: 0.2; }
+  100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.6; }
+}
+.float-particle {
+  animation: floatParticle 6s ease-in-out infinite;
+}
+.float-particle-d1 { animation-delay: -1s; }
+.float-particle-d2 { animation-delay: -2.5s; }
+.float-particle-d3 { animation-delay: -4s; }
+
+/* ── 10. Counter roll for result numbers ── */
+@keyframes counterRoll {
+  0%   { opacity: 0; transform: translateY(12px) scale(0.92); }
+  60%  { opacity: 1; transform: translateY(-3px) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.counter-roll {
+  animation: counterRoll 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── 11. Result insight punch ── */
+@keyframes insightPunch {
+  0%   { transform: scale(0.95); opacity: 0; }
+  50%  { transform: scale(1.02); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.insight-punch {
+  animation: insightPunch 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── 12. Action button pulse glow ── */
+@keyframes actionGlow {
+  0%, 100% { box-shadow: 0 0 0 0 var(--color-success-20, rgba(74, 138, 74, 0.3)); }
+  50%      { box-shadow: 0 0 20px 4px var(--color-success-10, rgba(74, 138, 74, 0.15)); }
+}
+.action-glow {
+  animation: actionGlow 3s ease-in-out infinite;
+}
+
+/* ── 13. Confetti explosion (enhanced) ── */
+@keyframes confettiExplode {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  20%  { opacity: 1; }
+  100% { transform: translate(80px, -120px) rotate(720deg) scale(0); opacity: 0; }
+}
+@keyframes confettiExplodeAlt {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  20%  { opacity: 1; }
+  100% { transform: translate(-60px, -80px) rotate(-540deg) scale(0); opacity: 0; }
+}
+@keyframes confettiExplodeAlt2 {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  20%  { opacity: 1; }
+  100% { transform: translate(-100px, 40px) rotate(360deg) scale(0); opacity: 0; }
+}
+@keyframes confettiExplodeAlt3 {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  20%  { opacity: 1; }
+  100% { transform: translate(90px, 60px) rotate(-720deg) scale(0); opacity: 0; }
+}
+.confetti-explode {
+  animation: confettiExplode 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.confetti-explode:nth-child(4n+1) {
+  animation-name: confettiExplodeAlt;
+}
+.confetti-explode:nth-child(4n+2) {
+  animation-name: confettiExplodeAlt2;
+}
+.confetti-explode:nth-child(4n+3) {
+  animation-name: confettiExplodeAlt3;
+}
+
+/* ── 14. Step label active glow ── */
+@keyframes stepLabelGlow {
+  0%, 100% { text-shadow: 0 0 0 transparent; }
+  50%      { text-shadow: 0 0 8px currentColor; }
+}
+.step-label-glow {
+  animation: stepLabelGlow 2s ease-in-out infinite;
+}
+
+/* ── 15. Ambient gradient shift for backgrounds ── */
+@keyframes ambientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.ambient-shift {
+  background-size: 200% 200%;
+  animation: ambientShift 20s ease infinite;
+}
+
+/* ── Back button slide-in animation ── */
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-in-left {
+  animation: slideInLeft 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── Wizard step slide transitions — mobile-safe 2D only ──
+   iOS Safari crashes on perspective() + translateZ + rotateY in keyframes.
+   Replaced with elegant 2D slide + scale + fade that works everywhere.
+   ═════════════════════════════════════════════════════════════ */
+
+@keyframes wizardSlideInRight {
+  0%   { opacity: 0; transform: translateX(40px) scale(0.98); }
+  60%  { opacity: 1; transform: translateX(-2px) scale(1.005); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes wizardSlideInLeft {
+  0%   { opacity: 0; transform: translateX(-40px) scale(0.98); }
+  60%  { opacity: 1; transform: translateX(2px) scale(1.005); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes wizardSlideOutLeft {
+  0%   { opacity: 1; transform: translateX(0) scale(1); }
+  100% { opacity: 0; transform: translateX(-60px) scale(0.94); }
+}
+@keyframes wizardSlideOutRight {
+  0%   { opacity: 1; transform: translateX(0) scale(1); }
+  100% { opacity: 0; transform: translateX(60px) scale(0.94); }
+}
+
+.wizard-slide-in-right {
+  animation: wizardSlideInRight 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wizard-slide-in-left {
+  animation: wizardSlideInLeft 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wizard-slide-out-left {
+  animation: wizardSlideOutLeft 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wizard-slide-out-right {
+  animation: wizardSlideOutRight 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── Reduced motion fallback ── */
+@media (prefers-reduced-motion: reduce) {
+  .wizard-slide-in-right,
+  .wizard-slide-in-left,
+  .wizard-slide-out-left,
+  .wizard-slide-out-right,
+  .wizard-cinematic-enter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Haptic visual feedback ── */
+@keyframes hapticRipple {
+  0%   { box-shadow: 0 0 0 0 currentColor; }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+.haptic-ripple {
+  animation: hapticRipple 0.35s ease-out both;
+}
+
+/* ── Result celebration triple-burst ── */
+@keyframes celebrationBurst {
+  0%   { opacity: 1; transform: scale(0.5); }
+  50%  { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+.celebration-burst {
+  animation: celebrationBurst 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── Scrollbar hide utility ── */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Snap scroll utility ── */
+.snap-x { scroll-snap-type: x mandatory; }
+.snap-start { scroll-snap-align: start; }
+
+@keyframes wizardCinematicEnter {
+  0%   { opacity: 0; transform: translateY(24px) scale(0.96); }
+  50%  { opacity: 0.6; transform: translateY(-4px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.wizard-cinematic-enter {
+  animation: wizardCinematicEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── iOS Input Zoom Prevention — all inputs must be >=16px on mobile ── */
+@media (max-width: 767px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="search"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  /* Touch target minimum 44x44 */
+  button,
+  a,
+  [role="button"],
+  input[type="checkbox"],
+  input[type="radio"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* But allow small inline buttons to stay small visually while keeping hit area */
+  button.inline-touch,
+  a.inline-touch {
+    position: relative;
+  }
+  button.inline-touch::before,
+  a.inline-touch::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+}
+
+/* ── Keyboard-safe input scroll ── */
+@media (max-width: 767px) {
+  input:focus,
+  textarea:focus {
+    scroll-margin-bottom: 280px;
+  }
+}
+
+/* ── Safe area padding helpers ── */
+@layer utilities {
+  .safe-pb {
+    padding-bottom: calc(var(--safe-area-bottom, 0px) + 1rem);
+  }
+  .safe-pt {
+    padding-top: calc(var(--safe-area-top, 0px) + 1rem);
+  }
+  .safe-bottom {
+    bottom: calc(var(--safe-area-bottom, 0px) + 0px);
+  }
+}
+
+/* ── App-like page transitions ── */
+@keyframes pageSlideIn {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes pageSlideOut {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(-24px); }
+}
+
+.page-transition-enter {
+  animation: pageSlideIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.page-transition-exit {
+  animation: pageSlideOut 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── Overscroll contain for modals ── */
+.overscroll-contain {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── Mobile toast positioning override ── */
+@media (max-width: 767px) {
+  .toast-mobile-top {
+    top: 1rem !important;
+    bottom: auto !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+  }
+}
+
+/* ── Mobile command palette bottom sheet override ── */
+@media (max-width: 767px) {
+  .cmd-palette-mobile {
+    align-items: flex-end !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+}
+
+/* ── Table to card conversion on mobile ── */
+@media (max-width: 767px) {
+  .table-cards-mobile {
+    display: block;
+  }
+  .table-cards-mobile thead {
+    display: none;
+  }
+  .table-cards-mobile tbody,
+  .table-cards-mobile tr {
+    display: block;
+  }
+  .table-cards-mobile tr {
+    background: var(--color-card, #fff);
+    border: 1px solid var(--color-border-light, #e8e5df);
+    border-radius: var(--radius-md, 8px);
+    margin-bottom: 0.75rem;
+    padding: 1rem;
+  }
+  .table-cards-mobile td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.375rem 0;
+    border: none;
+    font-size: var(--text-sm, 12px);
+  }
+  .table-cards-mobile td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    font-size: var(--text-xs, 10px);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-ink-faint, #9e9e9e);
+  }
+  .table-cards-mobile td:not(:last-child) {
+    border-bottom: 1px solid var(--color-surface-border, #e8e5df);
+  }
+}
+
+/* ── Mobile filter bottom sheet ── */
+@media (max-width: 767px) {
+  .filter-panel-mobile {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 70vh;
+    border-radius: var(--radius-lg, 12px) var(--radius-lg, 12px) 0 0;
+    z-index: 450;
+    background: var(--color-card, #fff);
+    border: 1px solid var(--color-surface-border, #e8e5df);
+    border-bottom: none;
+    box-shadow: var(--shadow-xl, 0 16px 48px rgba(28,43,30,0.10));
+    overflow-y: auto;
+    padding-bottom: calc(var(--safe-area-bottom, 0px) + 1rem);
+  }
+}
+
+/* ── Wizard vertical stepper on mobile ── */
+@media (max-width: 767px) {
+  .wizard-steps-horizontal {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .wizard-steps-horizontal .step-line {
+    width: 2px;
+    height: 1.5rem;
+    margin-left: 11px;
+  }
+}
+
+/* ── Community feed card density mobile ── */
+@media (max-width: 767px) {
+  .feed-card-mobile {
+    padding: 0.875rem;
+  }
+  .feed-card-mobile .feed-excerpt {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* ── Learn page mobile reading ── */
+@media (max-width: 767px) {
+  .learn-article-mobile h1 { font-size: 1.5rem; }
+  .learn-article-mobile h2 { font-size: 1.25rem; }
+  .learn-article-mobile h3 { font-size: 1.1rem; }
+  .learn-article-mobile p  { font-size: 1rem; line-height: 1.7; }
+  .learn-article-mobile pre {
+    font-size: 0.75rem;
+    padding: 0.75rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ── Calculator mobile stacked layout ── */
+@media (max-width: 767px) {
+  .calc-mobile-stack {
+    flex-direction: column !important;
+  }
+  .calc-mobile-sticky-cta {
+    position: fixed;
+    bottom: calc(var(--safe-area-bottom, 0px) + var(--tab-bar-h, 0px) + 0.5rem);
+    left: 1rem;
+    right: 1rem;
+    z-index: 200;
+  }
+}
+
+/* ── Rig Hub accordion on mobile ── */
+@media (max-width: 767px) {
+  .rig-hub-tab-bar {
+    display: none;
+  }
+  .rig-hub-accordion {
+    display: block;
+  }
+}
+@media (min-width: 768px) {
+  .rig-hub-accordion {
+    display: none;
+  }
+}
+
+/* ── Sidebar-specific scrollbar — whisper-thin, premium ── */
+.custom-sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--color-learn) 15%, transparent);
+  border-radius: 999px;
+}
+.custom-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--color-learn) 35%, transparent);
+}
+.custom-sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-learn) 15%, transparent) transparent;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   DISPLAY DENSITY — Compact mode for high-DPI / 150% scaling users
+   Applied via html.density-compact
+   Reduces padding, gaps, and font sizes ~25-40% to fit more data per screen
+   ═════════════════════════════════════════════════════════════════════════ */
+html.density-compact {
+  /* Global spacing shrink */
+  --space-compact-factor: 0.65;
+}
+
+html.density-compact body {
+  font-size: 13px;
+}
+
+/* Dashboard grid metric cards */
+html.density-compact .grid {
+  gap: 0.5rem !important;
+}
+
+/* Card padding */
+html.density-compact [class*="p-4"] {
+  padding: 0.625rem !important;
+}
+html.density-compact [class*="p-5"] {
+  padding: 0.75rem !important;
+}
+html.density-compact [class*="p-6"] {
+  padding: 0.875rem !important;
+}
+html.density-compact [class*="px-4"] {
+  padding-left: 0.625rem !important;
+  padding-right: 0.625rem !important;
+}
+html.density-compact [class*="px-5"] {
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+}
+html.density-compact [class*="py-3"] {
+  padding-top: 0.375rem !important;
+  padding-bottom: 0.375rem !important;
+}
+html.density-compact [class*="py-4"] {
+  padding-top: 0.5rem !important;
+  padding-bottom: 0.5rem !important;
+}
+html.density-compact [class*="py-5"] {
+  padding-top: 0.625rem !important;
+  padding-bottom: 0.625rem !important;
+}
+html.density-compact [class*="py-6"] {
+  padding-top: 0.75rem !important;
+  padding-bottom: 0.75rem !important;
+}
+
+/* Section spacing */
+html.density-compact [class*="mb-4"] {
+  margin-bottom: 0.5rem !important;
+}
+html.density-compact [class*="mb-5"] {
+  margin-bottom: 0.625rem !important;
+}
+html.density-compact [class*="mb-6"] {
+  margin-bottom: 0.75rem !important;
+}
+html.density-compact [class*="mt-4"] {
+  margin-top: 0.5rem !important;
+}
+html.density-compact [class*="mt-5"] {
+  margin-top: 0.625rem !important;
+}
+html.density-compact [class*="gap-3"] {
+  gap: 0.375rem !important;
+}
+html.density-compact [class*="gap-4"] {
+  gap: 0.5rem !important;
+}
+html.density-compact [class*="gap-5"] {
+  gap: 0.625rem !important;
+}
+html.density-compact [class*="gap-6"] {
+  gap: 0.75rem !important;
+}
+html.density-compact [class*="space-y-3"] > * + * {
+  margin-top: 0.375rem !important;
+}
+html.density-compact [class*="space-y-4"] > * + * {
+  margin-top: 0.5rem !important;
+}
+html.density-compact [class*="space-y-5"] > * + * {
+  margin-top: 0.625rem !important;
+}
+
+/* Metric card text sizes */
+html.density-compact [class*="text-3xl"] {
+  font-size: 1.375rem !important;
+}
+html.density-compact [class*="text-2xl"] {
+  font-size: 1.125rem !important;
+}
+html.density-compact [class*="text-xl"] {
+  font-size: 1rem !important;
+}
+html.density-compact [class*="text-lg"] {
+  font-size: 0.9375rem !important;
+}
+
+/* Dashboard header sizing */
+html.density-compact h1[class*="text-xl"] {
+  font-size: 1rem !important;
+}
+
+/* Rounded corners slightly tighter in compact */
+html.density-compact [class*="rounded-2xl"] {
+  border-radius: 0.75rem !important;
+}
+html.density-compact [class*="rounded-xl"] {
+  border-radius: 0.625rem !important;
+}
+
+/* Container max-width padding */
+html.density-compact [class*="pt-20"] {
+  padding-top: 4rem !important;
+}
+html.density-compact [class*="pb-20"] {
+  padding-bottom: 4rem !important;
+}
+
+/* Icon sizing in compact */
+html.density-compact [class*="w-10"][class*="h-10"] {
+  width: 2rem !important;
+  height: 2rem !important;
+}
+html.density-compact [class*="w-14"][class*="h-14"] {
+  width: 2.5rem !important;
+  height: 2.5rem !important;
+}
+
+/* ── Dashboard Hero Status Bar Entrance ── */
+@keyframes heroStatusEnter {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Predictive pill pop ── */
+@keyframes predictivePop {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ── SOC trajectory draw-in ── */
+@keyframes socDrawIn {
+  from { stroke-dashoffset: 1000; }
+  to   { stroke-dashoffset: 0; }
+}
+.soc-draw-in {
+  stroke-dasharray: 1000;
+  animation: socDrawIn 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ── Metric card value pulse on change ── */
+@keyframes metricValuePop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.metric-value-pop {
+  animation: metricValuePop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}

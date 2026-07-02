@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your DIY Off-Grid Advisor Code</title>
+  <style>
+    @media only screen and (max-width: 600px) {
+      .container { width: 100% !important; padding: 20px !important; }
+      .code-block { font-size: 32px !important; letter-spacing: 8px !important; }
+      .heading { font-size: 22px !important; }
+      .subtext { font-size: 14px !important; }
+    }
+  </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #F7F5F0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+
+  <!-- Outer Wrapper -->
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #F7F5F0;">
+    <tr>
+      <td align="center" style="padding: 40px 20px;">
+
+        <!-- Main Card -->
+        <table role="presentation" class="container" width="520" cellspacing="0" cellpadding="0" border="0" style="max-width: 520px; width: 100%; background-color: #FFFFFF; border-radius: 16px; overflow: hidden;">
+          
+          <!-- Top Accent Strip -->
+          <tr>
+            <td style="height: 5px; background: linear-gradient(90deg, #4A7C59 0%, #6B9E75 50%, #8FB996 100%);"></td>
+          </tr>
+
+          <!-- Header / Logo Area -->
+          <tr>
+            <td align="center" style="padding: 36px 40px 12px 40px;">
+              <!-- Simple Logo Mark -->
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td style="width: 44px; height: 44px; background-color: #4A7C59; border-radius: 10px; text-align: center; vertical-align: middle;">
+                    <span style="color: #FFFFFF; font-size: 20px; font-weight: 700; line-height: 44px;">12</span>
+                  </td>
+                  <td style="width: 12px;"></td>
+                  <td style="vertical-align: middle;">
+                    <span style="color: #2D3A2E; font-size: 16px; font-weight: 600; letter-spacing: -0.3px;">DIY Off-Grid Advisor</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Greeting -->
+          <tr>
+            <td style="padding: 24px 40px 8px 40px;">
+              <p style="margin: 0; color: #5A6B5C; font-size: 15px; line-height: 1.5;">
+                {{ if .Data.name }}
+                  Hey {{ .Data.name }}!
+                {{ else }}
+                  Hey there!
+                {{ end }}
+              </p>
+            </td>
+          </tr>
+
+          <!-- Main Heading -->
+          <tr>
+            <td style="padding: 0 40px 8px 40px;">
+              <h1 class="heading" style="margin: 0; color: #2D3A2E; font-size: 26px; font-weight: 700; line-height: 1.3; letter-spacing: -0.5px;">
+                Here's your code to get back to your rig
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Context Line -->
+          <tr>
+            <td style="padding: 0 40px 28px 40px;">
+              <p class="subtext" style="margin: 0; color: #8A9A8C; font-size: 15px; line-height: 1.6;">
+                Enter this code to access your account. It expires in 10 minutes — just enough time to grab a coffee and get back to building.
+              </p>
+            </td>
+          </tr>
+
+          <!-- OTP Code Block -->
+          <tr>
+            <td style="padding: 0 40px 28px 40px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td style="background-color: #F0F5F1; border-radius: 12px; border: 1px solid #D4E4D7; padding: 28px 24px; text-align: center;">
+                    <p style="margin: 0 0 10px 0; color: #6B8E6F; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;">One-time code</p>
+                    <p class="code-block" style="margin: 0; color: #2D3A2E; font-size: 40px; font-weight: 700; font-family: 'Courier New', monospace; letter-spacing: 10px; line-height: 1;">
+                      {{ .Token }}
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Expiry Info -->
+          <tr>
+            <td align="center" style="padding: 0 40px 32px 40px;">
+              <p style="margin: 0; color: #A0B0A2; font-size: 13px;">
+                Expires in 10 minutes &bull; Single use only
+              </p>
+            </td>
+          </tr>
+
+          <!-- Divider -->
+          <tr>
+            <td style="padding: 0 40px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td style="border-top: 1px solid #E8E8E0;"></td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Security Note -->
+          <tr>
+            <td style="padding: 24px 40px 16px 40px;">
+              <p style="margin: 0; color: #8A9A8C; font-size: 13px; line-height: 1.6;">
+                Didn't request this? Just ignore it — your account is safe. No one can sign in without this code.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Beta Tagline -->
+          <tr>
+            <td style="padding: 0 40px 36px 40px;">
+              <p style="margin: 0; color: #A0B0A2; font-size: 12px; line-height: 1.5;">
+                <strong style="color: #4A7C59;">DIY Off-Grid Advisor</strong> — Build smarter, go further.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+
+        <!-- Footer -->
+        <table role="presentation" width="520" cellspacing="0" cellpadding="0" border="0" style="max-width: 520px; width: 100%; margin-top: 20px;">
+          <tr>
+            <td align="center" style="padding: 0 20px;">
+              <p style="margin: 0 0 6px 0; color: #A8B8AA; font-size: 12px; line-height: 1.5;">
+                Beta preview &bull; Q2 2026 launch
+              </p>
+              <p style="margin: 0; color: #B8C8BA; font-size: 11px; line-height: 1.5;">
+                This email is for authentication only. We never ask for your password via email.
+              </p>
+            </td>
+          </tr>
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

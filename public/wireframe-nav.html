@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Navigation Wireframe — Contextual Sidebar Proposal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .wireframe-box { border: 2px dashed #cbd5e1; background: #f8fafc; }
+    .wireframe-active { border: 2px solid #0f766e; background: #f0fdfa; }
+    .wireframe-tab { border: 1px solid #e2e8f0; background: #fff; }
+    .wireframe-tab-active { border: 1px solid #0f766e; background: #f0fdfa; }
+    .annotation { background: #fef3c7; border-left: 3px solid #f59e0b; }
+    .proposal-annotation { background: #d1fae5; border-left: 3px solid #10b981; }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-8">
+
+  <div class="max-w-7xl mx-auto">
+    <h1 class="text-2xl font-bold text-slate-900 mb-2">Navigation Wireframe — Contextual Sidebar Proposal</h1>
+    <p class="text-slate-500 mb-8">Before (current) vs. After (proposed) for the Rig Hub, Learn Hub, and Support Hub navigation model.</p>
+
+    <!-- Side by side comparison -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+      <!-- BEFORE: Current State -->
+      <div>
+        <div class="flex items-center gap-2 mb-4">
+          <span class="px-2 py-1 bg-rose-100 text-rose-700 text-xs font-bold rounded">CURRENT</span>
+          <h2 class="text-lg font-bold text-slate-800">Dual Navigation — Crowded & Competing</h2>
+        </div>
+
+        <div class="wireframe-box rounded-xl p-4 space-y-4">
+          <!-- Global Top Bar -->
+          <div class="flex items-center justify-between px-3 py-2 bg-white rounded-lg border border-slate-200">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-teal-600 rounded-lg"></div>
+              <span class="text-sm font-semibold text-slate-700">DIY Off-Grid Advisor</span>
+            </div>
+            <div class="flex items-center gap-4 text-xs text-slate-500">
+              <span class="text-teal-700 font-semibold">My Rig</span>
+              <span>Projects</span>
+              <span>On the Road</span>
+              <span>Community</span>
+              <span>Learn</span>
+              <span>Support</span>
+            </div>
+            <div class="w-24 h-6 bg-slate-100 rounded"></div>
+          </div>
+
+          <!-- Main Layout -->
+          <div class="flex gap-3">
+            <!-- Left Sidebar (Global) -->
+            <div class="w-48 bg-white rounded-lg border border-slate-200 p-3 space-y-3">
+              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Your Rig</div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded"><div class="w-4 h-4 bg-slate-200 rounded"></div>Dashboard</div>
+              <div class="flex items-center gap-2 text-xs text-teal-700 font-semibold bg-teal-50 p-1.5 rounded"><div class="w-4 h-4 bg-teal-200 rounded"></div>Rigs Hub</div>
+              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-2">Projects</div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded"><div class="w-4 h-4 bg-slate-200 rounded"></div>Build Guide</div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded"><div class="w-4 h-4 bg-slate-200 rounded"></div>Wire Guide</div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded"><div class="w-4 h-4 bg-slate-200 rounded"></div>Rules</div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded"><div class="w-4 h-4 bg-slate-200 rounded"></div>Build Journal</div>
+              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-2">Learn</div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded"><div class="w-4 h-4 bg-slate-200 rounded"></div>Learn Hub</div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded"><div class="w-4 h-4 bg-slate-200 rounded"></div>Electrical 101</div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded"><div class="w-4 h-4 bg-slate-200 rounded"></div>Deep Dive</div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded"><div class="w-4 h-4 bg-slate-200 rounded"></div>Guides</div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded"><div class="w-4 h-4 bg-slate-200 rounded"></div>Buyer's Guide</div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="flex-1 bg-white rounded-lg border border-slate-200 p-3 space-y-3">
+              <!-- RIG IDENTITY HEADER -->
+              <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 p-2 rounded">
+                <div class="w-5 h-5 bg-teal-200 rounded"></div>
+                <span class="font-semibold">Going Nowhere Slowly</span>
+                <span class="text-slate-400">Rig</span>
+              </div>
+
+              <!-- CROWDED TOP TABS (THE PROBLEM) -->
+              <div class="flex items-center gap-1 overflow-x-auto pb-2">
+                <div class="wireframe-tab-active px-3 py-1.5 rounded-full text-[10px] font-semibold text-teal-700 whitespace-nowrap">Overview</div>
+                <div class="wireframe-tab px-3 py-1.5 rounded-full text-[10px] text-slate-500 whitespace-nowrap">Rig</div>
+                <div class="wireframe-tab px-3 py-1.5 rounded-full text-[10px] text-slate-500 whitespace-nowrap">Location</div>
+                <div class="wireframe-tab px-3 py-1.5 rounded-full text-[10px] text-slate-500 whitespace-nowrap">Loads</div>
+                <div class="wireframe-tab px-3 py-1.5 rounded-full text-[10px] text-slate-500 whitespace-nowrap">Components</div>
+                <div class="wireframe-tab px-3 py-1.5 rounded-full text-[10px] text-slate-500 whitespace-nowrap">Build & Wire</div>
+                <div class="wireframe-tab px-3 py-1.5 rounded-full text-[10px] text-slate-500 whitespace-nowrap">Live Data</div>
+                <div class="wireframe-tab px-3 py-1.5 rounded-full text-[10px] text-slate-500 whitespace-nowrap">Trips</div>
+                <div class="wireframe-tab px-3 py-1.5 rounded-full text-[10px] text-slate-500 whitespace-nowrap">Water</div>
+                <div class="wireframe-tab px-3 py-1.5 rounded-full text-[10px] text-slate-500 whitespace-nowrap">Maintenance</div>
+                <div class="wireframe-tab px-3 py-1.5 rounded-full text-[10px] text-slate-500 whitespace-nowrap">Photos</div>
+                <div class="wireframe-tab px-3 py-1.5 rounded-full text-[10px] text-slate-500 whitespace-nowrap">Considered</div>
+              </div>
+
+              <!-- ANNOTATION -->
+              <div class="annotation p-3 rounded-lg text-xs text-slate-700">
+                <strong class="text-amber-700">Problem:</strong> 12 tabs competing for attention. The user has to scan two navigation systems simultaneously. On smaller screens, tabs wrap or scroll. The sidebar is already showing Learn items even though we are on Rig Hub.
+              </div>
+
+              <!-- Content placeholder -->
+              <div class="space-y-2">
+                <div class="h-4 bg-slate-100 rounded w-3/4"></div>
+                <div class="h-4 bg-slate-100 rounded w-1/2"></div>
+                <div class="h-32 bg-slate-50 rounded-lg border border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-400">Main content area (compressed by tab bar)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AFTER: Proposed State -->
+      <div>
+        <div class="flex items-center gap-2 mb-4">
+          <span class="px-2 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded">PROPOSED</span>
+          <h2 class="text-lg font-bold text-slate-800">Contextual Sidebar — Single Source of Truth</h2>
+        </div>
+
+        <div class="wireframe-box rounded-xl p-4 space-y-4">
+          <!-- Global Top Bar -->
+          <div class="flex items-center justify-between px-3 py-2 bg-white rounded-lg border border-slate-200">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-teal-600 rounded-lg"></div>
+              <span class="text-sm font-semibold text-slate-700">DIY Off-Grid Advisor</span>
+            </div>
+            <div class="flex items-center gap-4 text-xs text-slate-500">
+              <span class="text-teal-700 font-semibold">My Rig</span>
+              <span>Projects</span>
+              <span>On the Road</span>
+              <span>Community</span>
+              <span>Learn</span>
+              <span>Support</span>
+            </div>
+            <div class="w-24 h-6 bg-slate-100 rounded"></div>
+          </div>
+
+          <!-- Main Layout -->
+          <div class="flex gap-3">
+            <!-- Contextual Left Sidebar -->
+            <div class="w-56 bg-white rounded-lg border border-slate-200 p-3 space-y-2">
+              <!-- Global items (collapsed when in a hub) -->
+              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Navigation</div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded"><div class="w-4 h-4 bg-slate-200 rounded"></div>Dashboard</div>
+
+              <!-- ACTIVE HUB — EXPANDED -->
+              <div class="mt-2">
+                <div class="flex items-center gap-2 text-xs text-teal-700 font-semibold bg-teal-50 p-2 rounded-lg mb-2">
+                  <div class="w-4 h-4 bg-teal-200 rounded"></div>
+                  Rigs Hub
+                  <span class="ml-auto text-[9px] text-teal-500">▲</span>
+                </div>
+                <!-- RIG CONTEXT: these are the old top tabs -->
+                <div class="ml-2 space-y-0.5 border-l-2 border-teal-100 pl-2">
+                  <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">Current Rig</div>
+                  <div class="flex items-center gap-2 text-xs text-slate-600 p-1.5 rounded bg-slate-50">
+                    <div class="w-3 h-3 bg-teal-300 rounded-sm"></div>
+                    <span class="truncate">Going Nowhere Slowly</span>
+                  </div>
+
+                  <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-2">Sections</div>
+                  <div class="flex items-center gap-2 text-xs text-teal-700 font-semibold bg-teal-50 p-1.5 rounded wireframe-active">
+                    <div class="w-4 h-4 bg-teal-200 rounded"></div>Overview
+                    <span class="ml-auto w-4 h-4 bg-rose-100 text-rose-600 rounded-full text-[9px] flex items-center justify-center font-bold">2</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded hover:bg-slate-50"><div class="w-4 h-4 bg-slate-200 rounded"></div>Rig Identity</div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded hover:bg-slate-50"><div class="w-4 h-4 bg-slate-200 rounded"></div>Location</div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded hover:bg-slate-50"><div class="w-4 h-4 bg-slate-200 rounded"></div>Loads</div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded hover:bg-slate-50"><div class="w-4 h-4 bg-slate-200 rounded"></div>Components</div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded hover:bg-slate-50"><div class="w-4 h-4 bg-slate-200 rounded"></div>Build & Wire</div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded hover:bg-slate-50"><div class="w-4 h-4 bg-slate-200 rounded"></div>Live Data</div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded hover:bg-slate-50"><div class="w-4 h-4 bg-slate-200 rounded"></div>Trips</div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded hover:bg-slate-50"><div class="w-4 h-4 bg-slate-200 rounded"></div>Water</div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded hover:bg-slate-50"><div class="w-4 h-4 bg-slate-200 rounded"></div>Maintenance</div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded hover:bg-slate-50"><div class="w-4 h-4 bg-slate-200 rounded"></div>Photos</div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded hover:bg-slate-50"><div class="w-4 h-4 bg-slate-200 rounded"></div>Considered</div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded hover:bg-slate-50"><div class="w-4 h-4 bg-slate-200 rounded"></div>Journal</div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded hover:bg-slate-50"><div class="w-4 h-4 bg-slate-200 rounded"></div>GTD</div>
+
+                  <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-2">Actions</div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded hover:bg-slate-50"><div class="w-4 h-4 bg-slate-200 rounded"></div>Switch Rig</div>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded hover:bg-slate-50"><div class="w-4 h-4 bg-slate-200 rounded"></div>Share Rig</div>
+                </div>
+              </div>
+
+              <!-- Other hubs collapsed -->
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded mt-1">
+                <div class="w-4 h-4 bg-slate-200 rounded"></div>
+                Projects
+                <span class="ml-auto text-[9px] text-slate-400">▼</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded">
+                <div class="w-4 h-4 bg-slate-200 rounded"></div>
+                On the Road
+                <span class="ml-auto text-[9px] text-slate-400">▼</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded">
+                <div class="w-4 h-4 bg-slate-200 rounded"></div>
+                Community
+                <span class="ml-auto text-[9px] text-slate-400">▼</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded">
+                <div class="w-4 h-4 bg-slate-200 rounded"></div>
+                Learn
+                <span class="ml-auto text-[9px] text-slate-400">▼</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 p-1.5 rounded">
+                <div class="w-4 h-4 bg-slate-200 rounded"></div>
+                Support
+                <span class="ml-auto text-[9px] text-slate-400">▼</span>
+              </div>
+            </div>
+
+            <!-- Main Content Area — NO TABS -->
+            <div class="flex-1 bg-white rounded-lg border border-slate-200 p-4 space-y-3">
+              <!-- RIG IDENTITY HEADER (now just info, not tabs) -->
+              <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 p-2 rounded">
+                <div class="w-5 h-5 bg-teal-200 rounded"></div>
+                <span class="font-semibold">Going Nowhere Slowly</span>
+                <span class="text-slate-400">Rig</span>
+                <span class="ml-auto text-[10px] text-slate-400">12V • 1000W solar • 800Ah battery</span>
+              </div>
+
+              <!-- No tab bar! -->
+              <div class="proposal-annotation p-3 rounded-lg text-xs text-slate-700">
+                <strong class="text-emerald-700">Gained:</strong> No tab bar = ~60px more vertical space. The sidebar is the single navigation source. The user knows: "if I am in a hub, the sidebar tells me what I can do." No more scanning two nav systems.
+              </div>
+
+              <!-- Content placeholder — larger now -->
+              <div class="space-y-2">
+                <div class="h-4 bg-slate-100 rounded w-3/4"></div>
+                <div class="h-4 bg-slate-100 rounded w-1/2"></div>
+                <div class="h-40 bg-slate-50 rounded-lg border border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-400">Main content area (full width, no tab compression)</div>
+              </div>
+
+              <!-- ANNOTATION -->
+              <div class="annotation p-3 rounded-lg text-xs text-slate-700">
+                <strong class="text-amber-700">Note:</strong> The "Learn" and "Support" hubs are collapsed in the sidebar (▼). When the user clicks them, they expand to show their sub-pages (Learn Hub, Electrical 101, Deep Dive, Guides, etc.) and the Rigs Hub collapses.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETAIL: How it works for other hubs -->
+    <div class="mt-8">
+      <h2 class="text-lg font-bold text-slate-800 mb-4">How it works across all hubs</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Learn Hub Example -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-6 h-6 bg-blue-100 rounded flex items-center justify-center text-xs">📚</div>
+            <h3 class="text-sm font-bold text-slate-800">Learn Hub Selected</h3>
+          </div>
+          <div class="w-48 bg-slate-50 rounded-lg border border-slate-200 p-2 space-y-1 text-xs">
+            <div class="flex items-center gap-2 text-slate-500 p-1 rounded"><div class="w-3 h-3 bg-slate-200 rounded"></div>Dashboard</div>
+            <div class="flex items-center gap-2 text-slate-500 p-1 rounded"><div class="w-3 h-3 bg-slate-200 rounded"></div>Rigs Hub ▼</div>
+            <div class="flex items-center gap-2 text-blue-700 font-semibold bg-blue-50 p-1.5 rounded">
+              <div class="w-3 h-3 bg-blue-200 rounded"></div>Learn Hub ▲
+            </div>
+            <div class="ml-4 space-y-0.5 border-l border-blue-100 pl-2">
+              <div class="text-blue-700 font-semibold p-1 rounded bg-blue-50">Learn Hub</div>
+              <div class="text-slate-500 p-1 rounded">Electrical 101</div>
+              <div class="text-slate-500 p-1 rounded">Deep Dive</div>
+              <div class="text-slate-500 p-1 rounded">Guides</div>
+              <div class="text-slate-500 p-1 rounded">Buyer's Guide</div>
+            </div>
+            <div class="flex items-center gap-2 text-slate-500 p-1 rounded"><div class="w-3 h-3 bg-slate-200 rounded"></div>Support ▼</div>
+          </div>
+        </div>
+
+        <!-- Support Hub Example -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-6 h-6 bg-orange-100 rounded flex items-center justify-center text-xs">🎧</div>
+            <h3 class="text-sm font-bold text-slate-800">Support Hub Selected</h3>
+          </div>
+          <div class="w-48 bg-slate-50 rounded-lg border border-slate-200 p-2 space-y-1 text-xs">
+            <div class="flex items-center gap-2 text-slate-500 p-1 rounded"><div class="w-3 h-3 bg-slate-200 rounded"></div>Dashboard</div>
+            <div class="flex items-center gap-2 text-slate-500 p-1 rounded"><div class="w-3 h-3 bg-slate-200 rounded"></div>Rigs Hub ▼</div>
+            <div class="flex items-center gap-2 text-slate-500 p-1 rounded"><div class="w-3 h-3 bg-slate-200 rounded"></div>Learn ▼</div>
+            <div class="flex items-center gap-2 text-orange-700 font-semibold bg-orange-50 p-1.5 rounded">
+              <div class="w-3 h-3 bg-orange-200 rounded"></div>Support ▲
+            </div>
+            <div class="ml-4 space-y-0.5 border-l border-orange-100 pl-2">
+              <div class="text-orange-700 font-semibold p-1 rounded bg-orange-50">Help Center</div>
+              <div class="text-slate-500 p-1 rounded">Contact Us</div>
+              <div class="text-slate-500 p-1 rounded">Report Issue</div>
+              <div class="text-slate-500 p-1 rounded">FAQ</div>
+              <div class="text-slate-500 p-1 rounded">Status</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard / Top Level -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-6 h-6 bg-slate-100 rounded flex items-center justify-center text-xs">🏠</div>
+            <h3 class="text-sm font-bold text-slate-800">Dashboard (Top Level)</h3>
+          </div>
+          <div class="w-48 bg-slate-50 rounded-lg border border-slate-200 p-2 space-y-1 text-xs">
+            <div class="flex items-center gap-2 text-slate-800 font-semibold bg-slate-100 p-1.5 rounded">
+              <div class="w-3 h-3 bg-slate-300 rounded"></div>Dashboard
+            </div>
+            <div class="flex items-center gap-2 text-slate-500 p-1 rounded"><div class="w-3 h-3 bg-slate-200 rounded"></div>Rigs Hub ▼</div>
+            <div class="flex items-center gap-2 text-slate-500 p-1 rounded"><div class="w-3 h-3 bg-slate-200 rounded"></div>Projects ▼</div>
+            <div class="flex items-center gap-2 text-slate-500 p-1 rounded"><div class="w-3 h-3 bg-slate-200 rounded"></div>On the Road ▼</div>
+            <div class="flex items-center gap-2 text-slate-500 p-1 rounded"><div class="w-3 h-3 bg-slate-200 rounded"></div>Community ▼</div>
+            <div class="flex items-center gap-2 text-slate-500 p-1 rounded"><div class="w-3 h-3 bg-slate-200 rounded"></div>Learn ▼</div>
+            <div class="flex items-center gap-2 text-slate-500 p-1 rounded"><div class="w-3 h-3 bg-slate-200 rounded"></div>Support ▼</div>
+          </div>
+          <p class="text-xs text-slate-500 mt-3">At the top level, all hubs are collapsed. Clean and simple.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Benefits & Considerations -->
+    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-emerald-50 rounded-xl border border-emerald-200 p-5">
+        <h3 class="text-sm font-bold text-emerald-800 mb-3">Why this works</h3>
+        <ul class="space-y-2 text-xs text-emerald-900">
+          <li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">✓</span> <strong>Single navigation source:</strong> Users learn one pattern — sidebar expands for context.</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">✓</span> <strong>More vertical space:</strong> ~60px saved by removing the tab bar. More room for content.</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">✓</span> <strong>Scales infinitely:</strong> Adding a 13th tab to a hub does not break the layout. The sidebar scrolls.</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">✓</span> <strong>Contextual:</strong> You only see Learn items when you are in Learn. Same for Support, Rigs, etc.</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">✓</span> <strong>Mobile-friendly:</strong> On mobile, the sidebar becomes a drawer or accordion. Tabs become a terrible scroll-fest on mobile.</li>
+          <li class="flex items-start gap-2"><span class="text-emerald-500 mt-0.5">✓</span> <strong>Hierarchical:</strong> The sidebar shows the parent-child relationship (Rigs Hub → Overview, Rig, Location, etc.)</li>
+        </ul>
+      </div>
+
+      <div class="bg-amber-50 rounded-xl border border-amber-200 p-5">
+        <h3 class="text-sm font-bold text-amber-800 mb-3">Things to consider</h3>
+        <ul class="space-y-2 text-xs text-amber-900">
+          <li class="flex items-start gap-2"><span class="text-amber-500 mt-0.5">⚠</span> <strong>Sidebar width:</strong> We need ~220px minimum for the contextual sidebar. On very small tablets, this might feel tight.</li>
+          <li class="flex items-start gap-2"><span class="text-amber-500 mt-0.5">⚠</span> <strong>Collapsible on mobile:</strong> The sidebar should be collapsible on mobile (hamburger → drawer). Need to design the mobile interaction.</li>
+          <li class="flex items-start gap-2"><span class="text-amber-500 mt-0.5">⚠</span> <strong>Deep linking:</strong> URL still needs to work (e.g., <code>/rigs/:id?tab=loads</code>). The tab param becomes a sidebar selection, not a tab switch.</li>
+          <li class="flex items-start gap-2"><span class="text-amber-500 mt-0.5">⚠</span> <strong>Active state clarity:</strong> Need clear visual hierarchy to show which hub is active and which sub-section is active.</li>
+          <li class="flex items-start gap-2"><span class="text-amber-500 mt-0.5">⚠</span> <strong>Quick switching:</strong> Some users might miss the ability to quickly click between tabs. The sidebar requires a slightly larger mouse movement.</li>
+          <li class="flex items-start gap-2"><span class="text-amber-500 mt-0.5">⚠</span> <strong>Back button:</strong> Need to ensure browser back/forward works correctly with the sidebar selection state.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Implementation suggestion -->
+    <div class="mt-8 bg-white rounded-xl border border-slate-200 p-5">
+      <h3 class="text-sm font-bold text-slate-800 mb-3">Suggested implementation path</h3>
+      <div class="space-y-3 text-xs text-slate-600">
+        <div class="flex items-start gap-3">
+          <div class="w-6 h-6 bg-slate-100 rounded-full flex items-center justify-center text-xs font-bold text-slate-500 flex-shrink-0">1</div>
+          <p><strong>Start with one hub</strong> — Pick the Rig Hub as the pilot. It is the most complex (12 tabs) so if it works here, it works everywhere. Update HubShell to accept a sidebarSections prop instead of tabs.</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-6 h-6 bg-slate-100 rounded-full flex items-center justify-center text-xs font-bold text-slate-500 flex-shrink-0">2</div>
+          <p><strong>Move tabs to sidebar</strong> — Map each tab (Overview, Rig, Location, etc.) to a sidebar item under the "Rigs Hub" expander. The current activeTab logic stays exactly the same, just rendered as a sidebar row instead of a tab pill.</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-6 h-6 bg-slate-100 rounded-full flex items-center justify-center text-xs font-bold text-slate-500 flex-shrink-0">3</div>
+          <p><strong>Remove the tab bar</strong> — Drop the tabs prop from HubShell for the Rig Hub. The top of the content area only shows the rig identity header (name, voltage, solar, battery stats) — no navigation tabs.</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-6 h-6 bg-slate-100 rounded-full flex items-center justify-center text-xs font-bold text-slate-500 flex-shrink-0">4</div>
+          <p><strong>Roll out to other hubs</strong> — Once Rig Hub feels right, apply the same pattern to Learn Hub and Support Hub. The global sidebar component becomes a smart router: it knows which hub you are in and expands the right section.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8 text-center text-xs text-slate-400 pb-8">
+      Wireframe generated for discussion — not a final design. Use this to align on the pattern before building.
+    </div>
+  </div>
+
+</body>
+</html>
